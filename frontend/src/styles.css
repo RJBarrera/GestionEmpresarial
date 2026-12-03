@@ -707,7 +707,7 @@ textarea {
   border: 0;
   width: 100%;
   color: #38475d;
-  font-size: 13px;
+  font-size: 16px;
 }
 .search-box input::placeholder {
   color: #a3afbe;
@@ -972,7 +972,7 @@ textarea {
   background: #fff;
   border-radius: 9px;
   color: #34435a;
-  font-size: 12px;
+  font-size: 16px;
   padding: 11px 12px;
   min-height: 40px;
   transition: 0.15s;
