@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Edit3, Plus, ReceiptText, Search, Trash2 } from "lucide-react";
+import { Edit3, Plus, Search, Trash2 } from "lucide-react";
 import {
   apiGet,
   apiPost,
@@ -10,6 +10,19 @@ import {
   shortDate,
 } from "../api";
 import { Empty, Field, Loading, Modal, Notice } from "../components/UI";
+import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
+import SectionHeader from "../components/ui/SectionHeader";
+
+const expenseCategories = [
+  "Operación",
+  "Servicios",
+  "Renta",
+  "Nómina",
+  "Transporte",
+  "Publicidad",
+  "Otros",
+];
 
 const fresh = () => ({
   expense_date: localDate(),
@@ -89,23 +102,20 @@ export default function Expenses() {
   );
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">CONTROL FINANCIERO</div>
-          <h1>Gastos</h1>
-          <p>
-            Registra los egresos operativos utilizados para calcular la
-            utilidad.
-          </p>
-        </div>
-        <button className="btn btn-primary" onClick={() => open()}>
-          <Plus size={18} />
-          Registrar gasto
-        </button>
-      </div>
+      <SectionHeader
+        eyebrow="CONTROL FINANCIERO"
+        title="Gastos"
+        description="Registra los egresos operativos utilizados para calcular la utilidad."
+        actions={
+          <Button onClick={() => open()}>
+            <Plus size={18} />
+            Registrar gasto
+          </Button>
+        }
+      />
       <Notice>{error}</Notice>
       <Notice type="success">{success}</Notice>
-      <div className="panel table-panel">
+      <Card className="table-panel">
         <div className="table-toolbar">
           <div>
             <h3>Historial de gastos</h3>
@@ -117,6 +127,7 @@ export default function Expenses() {
           <div className="search-box">
             <Search size={18} />
             <input
+              aria-label="Buscar gasto"
               placeholder="Buscar gasto..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -153,6 +164,7 @@ export default function Expenses() {
                         <button
                           className="icon-button"
                           title="Editar"
+                          aria-label={`Editar gasto ${r.description}`}
                           onClick={() => open(r)}
                         >
                           <Edit3 size={17} />
@@ -160,6 +172,7 @@ export default function Expenses() {
                         <button
                           className="icon-button icon-danger"
                           title="Eliminar"
+                          aria-label={`Eliminar gasto ${r.description}`}
                           onClick={() => remove(r)}
                         >
                           <Trash2 size={17} />
@@ -174,7 +187,7 @@ export default function Expenses() {
         ) : (
           <Empty text="Todavía no hay gastos registrados." />
         )}
-      </div>
+      </Card>
       <Modal
         open={modal}
         onClose={() => setModal(false)}
@@ -201,13 +214,9 @@ export default function Expenses() {
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
               >
-                <option>Operación</option>
-                <option>Servicios</option>
-                <option>Renta</option>
-                <option>Nómina</option>
-                <option>Transporte</option>
-                <option>Publicidad</option>
-                <option>Otros</option>
+                {expenseCategories.map((category) => (
+                  <option key={category}>{category}</option>
+                ))}
               </select>
             </Field>
             <Field label="Concepto" required>
@@ -233,16 +242,16 @@ export default function Expenses() {
             </Field>
           </div>
           <div className="form-footer">
-            <button
+            <Button
+              variant="quiet"
               type="button"
-              className="btn btn-quiet"
               onClick={() => setModal(false)}
             >
               Cancelar
-            </button>
-            <button className="btn btn-primary" disabled={saving}>
+            </Button>
+            <Button type="submit" disabled={saving}>
               {saving ? "Guardando..." : "Guardar gasto"}
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>

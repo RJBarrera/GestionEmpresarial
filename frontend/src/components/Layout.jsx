@@ -1,51 +1,83 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
-  Package,
-  Users,
-  UserRoundCheck,
-  ShoppingCart,
-  ReceiptText,
-  ChartNoAxesCombined,
-  PanelLeftClose,
-  PanelLeftOpen,
-  ChevronRight,
   BriefcaseBusiness,
   CalendarDays,
+  ChevronRight,
+  PanelLeftOpen,
   Plus,
 } from "lucide-react";
-
-const links = [
-  { to: "/", name: "Pantalla Principal", icon: LayoutDashboard },
-  { to: "/inventario", name: "Inventario", icon: Package },
-  { to: "/clientes", name: "Clientes", icon: Users },
-  { to: "/vendedores", name: "Vendedores", icon: UserRoundCheck },
-  { to: "/ventas", name: "Ventas", icon: ShoppingCart },
-  { to: "/gastos", name: "Gastos", icon: ReceiptText },
-  { to: "/reportes", name: "Reportes", icon: ChartNoAxesCombined },
-];
+import { navigationLinks } from "../data/navigation";
+import Button from "./ui/Button";
+import Container from "./ui/Container";
 
 export default function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const sidebarRef = useRef(null);
+  const wasMenuOpen = useRef(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const current = links.find((p) => p.to === location.pathname) || links[0];
+  const current =
+    navigationLinks.find((page) => page.to === location.pathname) ||
+    navigationLinks[0];
   const today = new Date().toLocaleDateString("es-MX", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
   });
+
+  useEffect(() => {
+    if (mobileOpen) {
+      sidebarRef.current?.querySelector("a")?.focus();
+    } else if (wasMenuOpen.current) {
+      menuButtonRef.current?.focus();
+    }
+    wasMenuOpen.current = mobileOpen;
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const links = sidebarRef.current?.querySelectorAll("a[href]");
+      if (!links?.length) return;
+      const firstLink = links[0];
+      const lastLink = links[links.length - 1];
+      if (event.shiftKey && document.activeElement === firstLink) {
+        event.preventDefault();
+        lastLink.focus();
+      } else if (!event.shiftKey && document.activeElement === lastLink) {
+        event.preventDefault();
+        firstLink.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen]);
+
   return (
     <div className="app-shell">
       {mobileOpen && (
-        <div
+        <button
+          type="button"
           className="sidebar-backdrop"
+          aria-label="Cerrar menú de navegación"
           onClick={() => setMobileOpen(false)}
         />
       )}
-      <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
+      <aside
+        ref={sidebarRef}
+        id="primary-navigation"
+        className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}
+        aria-label="Navegación principal"
+      >
         <div className="brand">
           <div className="brand-icon">
             <BriefcaseBusiness size={22} />
@@ -57,9 +89,9 @@ export default function Layout() {
             <small>Panel de administración</small>
           </div>
         </div>
-        <div className="sidebar-title">MENÚ PRINCIPAL</div>
-        <nav className="sidebar-nav">
-          {links.map(({ to, name, icon: Icon }) => (
+        <p className="sidebar-title">MENÚ PRINCIPAL</p>
+        <nav className="sidebar-nav" aria-label="Secciones de la empresa">
+          {navigationLinks.map(({ to, name, icon: Icon }) => (
             <NavLink
               key={to}
               end={to === "/"}
@@ -85,21 +117,25 @@ export default function Layout() {
               <small>Espacio de trabajo</small>
             </div>
           </div>
-          {/* <div className="sidebar-version">Versión inicial · v0.1</div> */}
         </div>
       </aside>
       <div className="main-area">
         <header className="topbar">
           <div className="topbar-left">
             <button
+              ref={menuButtonRef}
+              type="button"
               className="icon-button mobile-toggle"
               onClick={() => setMobileOpen(true)}
               aria-label="Abrir menú"
+              aria-expanded={mobileOpen}
+              aria-controls="primary-navigation"
             >
               <PanelLeftOpen size={22} />
             </button>
             <div className="breadcrumb">
-              Administración <ChevronRight size={15} />{" "}
+              <span>Administración</span>
+              <ChevronRight size={15} aria-hidden="true" />
               <strong>{current.name}</strong>
             </div>
           </div>
@@ -108,18 +144,23 @@ export default function Layout() {
               <CalendarDays size={16} />
               <span>{today}</span>
             </div>
-            <button
-              className="btn btn-primary topbar-new"
+            <Button
+              className="topbar-new"
               onClick={() => navigate("/ventas?new=1")}
             >
               <Plus size={17} />
               Registrar venta
-            </button>
+            </Button>
           </div>
         </header>
-        <main className="page-content" key={location.pathname}>
+        <Container
+          as="main"
+          className="page-content"
+          key={location.pathname}
+          id="main-content"
+        >
           <Outlet />
-        </main>
+        </Container>
       </div>
     </div>
   );

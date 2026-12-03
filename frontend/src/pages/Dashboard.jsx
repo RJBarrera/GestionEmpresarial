@@ -12,48 +12,36 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   ArrowRight,
-  ChartNoAxesCombined,
-  CircleDollarSign,
-  ClipboardList,
   Package,
-  ReceiptText,
   ShoppingCart,
-  TrendingUp,
   Users,
   AlertTriangle,
-  Wallet,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiGet, money, number, monthDates, params } from "../api";
 import { Empty, Loading, Notice } from "../components/UI";
+import Card from "../components/ui/Card";
+import SectionHeader from "../components/ui/SectionHeader";
 
 const stats = [
   {
     key: "revenue",
     label: "Ingresos por ventas",
-    icon: CircleDollarSign,
-    tone: "blue",
     sub: "Ventas completadas",
   },
   {
     key: "cost_of_goods",
     label: "Costo de productos vendidos",
-    icon: Package,
-    tone: "amber",
     sub: "Costo histórico de venta",
   },
   {
     key: "expenses",
     label: "Gastos operativos",
-    icon: ReceiptText,
-    tone: "rose",
     sub: "Gastos registrados",
   },
   {
     key: "net_profit",
     label: "Utilidad neta estimada",
-    icon: TrendingUp,
-    tone: "green",
     sub: "Ingresos − costos − gastos",
   },
 ];
@@ -84,39 +72,48 @@ export default function Dashboard() {
   }, [dates.start, dates.end]);
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">RESUMEN DEL NEGOCIO</div>
-          <h1>Pantalla Principal</h1>
-          <p>Monitorea las operaciones y el desempeño de tu empresa.</p>
-        </div>
-        <div className="date-filter">
-          <span>Periodo</span>
-          <input
-            type="date"
-            value={dates.start}
-            max={dates.end}
-            onChange={(e) => setDates({ ...dates, start: e.target.value })}
-          />
-          <span className="date-separator">a</span>
-          <input
-            type="date"
-            value={dates.end}
-            min={dates.start}
-            onChange={(e) => setDates({ ...dates, end: e.target.value })}
-          />
-        </div>
-      </div>
+      <SectionHeader
+        eyebrow="RESUMEN DEL NEGOCIO"
+        title="Pantalla Principal"
+        description="Monitorea las operaciones y el desempeño de tu empresa."
+        actions={
+          <div
+            className="date-filter"
+            role="group"
+            aria-label="Filtrar por periodo"
+          >
+            <label htmlFor="date-start">Periodo</label>
+            <input
+              id="date-start"
+              type="date"
+              aria-label="Fecha inicial"
+              value={dates.start}
+              max={dates.end}
+              onChange={(e) => setDates({ ...dates, start: e.target.value })}
+            />
+            <span className="date-separator" aria-hidden="true">
+              a
+            </span>
+            <input
+              type="date"
+              aria-label="Fecha final"
+              value={dates.end}
+              min={dates.start}
+              onChange={(e) => setDates({ ...dates, end: e.target.value })}
+            />
+          </div>
+        }
+      />
       <Notice>{error}</Notice>
       {loading ? (
         <Loading />
       ) : (
         data && (
           <>
-            <div className="welcome-banner">
+            <section className="welcome-banner" aria-labelledby="overview-title">
               <div>
                 <span className="banner-kicker">VISTA GENERAL</span>
-                <h2>Tu negocio, en un solo lugar.</h2>
+                <h2 id="overview-title">Tu negocio, en un solo lugar.</h2>
                 <p>
                   Gestiona tu negocio con información clave y control total de cada operación.
                 </p>
@@ -124,20 +121,12 @@ export default function Dashboard() {
                   Explorar reportes <ArrowRight size={17} />
                 </Link>
               </div>
-              <div className="banner-decoration">
-                <div className="banner-circle banner-circle-one" />
-                <div className="banner-circle banner-circle-two" />
-                <ChartNoAxesCombined size={105} strokeWidth={1.15} />
-              </div>
-            </div>
-            <div className="stats-grid">
-              {stats.map(({ key, label, sub, icon: Icon, tone }) => (
-                <div className="stat-card" key={key}>
+            </section>
+            <section className="stats-grid" aria-label="Indicadores financieros">
+              {stats.map(({ key, label, sub }) => (
+                <article className="stat-card" key={key}>
                   <div className="stat-card-header">
                     <span>{label}</span>
-                    <div className={`stat-icon tone-${tone}`}>
-                      <Icon size={20} />
-                    </div>
                   </div>
                   <strong className="stat-value">{money(data[key])}</strong>
                   <div className="stat-footer">
@@ -149,11 +138,11 @@ export default function Dashboard() {
                         <ArrowDownRight size={16} className="text-red" />
                       ))}
                   </div>
-                </div>
+                </article>
               ))}
-            </div>
-            <div className="dashboard-grid">
-              <section className="panel chart-panel">
+            </section>
+            <section className="dashboard-grid" aria-label="Desempeño comercial">
+              <Card as="section" className="chart-panel">
                 <div className="panel-heading">
                   <div>
                     <h3>Resumen de ventas</h3>
@@ -171,29 +160,9 @@ export default function Dashboard() {
                         data={data.chart}
                         margin={{ top: 10, right: 8, left: -18, bottom: 0 }}
                       >
-                        <defs>
-                          <linearGradient
-                            id="salesGradient"
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                          >
-                            <stop
-                              offset="0%"
-                              stopColor="#5267e9"
-                              stopOpacity={0.22}
-                            />
-                            <stop
-                              offset="98%"
-                              stopColor="#5267e9"
-                              stopOpacity={0.01}
-                            />
-                          </linearGradient>
-                        </defs>
                         <CartesianGrid
                           vertical={false}
-                          stroke="#ecf0f7"
+                          stroke="var(--border-subtle)"
                           strokeDasharray="4 4"
                         />
                         <XAxis
@@ -201,30 +170,33 @@ export default function Dashboard() {
                           tickFormatter={(v) => v.slice(5)}
                           tickLine={false}
                           axisLine={false}
-                          tick={{ fill: "#8993a6", fontSize: 11 }}
+                          tick={{
+                            fill: "var(--text-muted)",
+                            fontSize: "var(--font-xs)",
+                          }}
                           minTickGap={28}
                         />
                         <YAxis
                           tickFormatter={(v) => `$${number(v)}`}
                           tickLine={false}
                           axisLine={false}
-                          tick={{ fill: "#8993a6", fontSize: 11 }}
+                          tick={{
+                            fill: "var(--text-muted)",
+                            fontSize: "var(--font-xs)",
+                          }}
                           width={78}
                         />
                         <Tooltip
                           formatter={(v) => [money(v), "Ventas"]}
                           labelFormatter={(v) => v}
-                          contentStyle={{
-                            borderRadius: 12,
-                            border: "1px solid #e7ebf3",
-                          }}
                         />
                         <Area
                           type="monotone"
                           dataKey="sales"
-                          stroke="#5267e9"
+                          stroke="var(--data-series)"
                           strokeWidth={3}
-                          fill="url(#salesGradient)"
+                          fill="var(--data-series)"
+                          fillOpacity={0.12}
                         />
                       </AreaChart>
                     </ResponsiveContainer>
@@ -232,8 +204,8 @@ export default function Dashboard() {
                     <Empty small text="Sin ventas en este periodo" />
                   )}
                 </div>
-              </section>
-              <section className="panel ranking-panel">
+              </Card>
+              <Card as="section" className="ranking-panel">
                 <div className="panel-heading">
                   <div>
                     <h3>Mejores vendedores</h3>
@@ -266,10 +238,13 @@ export default function Dashboard() {
                     ))
                   )}
                 </div>
-              </section>
-            </div>
-            <div className="dashboard-grid dashboard-grid-bottom">
-              <section className="panel">
+              </Card>
+            </section>
+            <section
+              className="dashboard-grid dashboard-grid-bottom"
+              aria-label="Indicadores operativos y alertas"
+            >
+              <Card as="section">
                 <div className="panel-heading">
                   <div>
                     <h3>Indicadores operativos</h3>
@@ -293,8 +268,8 @@ export default function Dashboard() {
                     <span>Clientes activos</span>
                   </div>
                 </div>
-              </section>
-              <section className="panel">
+              </Card>
+              <Card as="section">
                 <div className="panel-heading">
                   <div>
                     <h3>Alertas de inventario</h3>
@@ -324,8 +299,8 @@ export default function Dashboard() {
                     ))}
                   </div>
                 )}
-              </section>
-            </div>
+              </Card>
+            </section>
           </>
         )
       )}

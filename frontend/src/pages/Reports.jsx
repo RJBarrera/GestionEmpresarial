@@ -7,6 +7,9 @@ import {
 } from "lucide-react";
 import { apiGet, monthDates, money, params, shortDate } from "../api";
 import { Empty, Loading, Notice, Status } from "../components/UI";
+import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
+import SectionHeader from "../components/ui/SectionHeader";
 
 function exportCSV(rows) {
   const headers = [
@@ -90,26 +93,23 @@ export default function Reports() {
   const profit = completed.reduce((s, r) => s + Number(r.gross_profit), 0);
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">ANÁLISIS Y REPORTERÍA</div>
-          <h1>Reportes</h1>
-          <p>
-            Consulta tus ventas por fecha y vendedor; exporta los resultados a
-            CSV.
-          </p>
-        </div>
-        <button
-          className="btn btn-outline"
-          disabled={!rows.length || loading}
-          onClick={() => exportCSV(rows)}
-        >
-          <Download size={17} />
-          Exportar CSV
-        </button>
-      </div>
+      <SectionHeader
+        eyebrow="ANÁLISIS Y REPORTERÍA"
+        title="Reportes"
+        description="Consulta tus ventas por fecha y vendedor; exporta los resultados a CSV."
+        actions={
+          <Button
+            variant="outline"
+            disabled={!rows.length || loading}
+            onClick={() => exportCSV(rows)}
+          >
+            <Download size={17} />
+            Exportar CSV
+          </Button>
+        }
+      />
       <Notice>{error}</Notice>
-      <div className="panel report-filter">
+      <Card className="report-filter">
         <div className="filter-title">
           <Filter size={19} />
           <strong>Filtros de consulta</strong>
@@ -163,11 +163,9 @@ export default function Reports() {
               ))}
             </select>
           </label>
-          <button className="btn btn-primary" type="submit">
-            Aplicar filtros
-          </button>
+          <Button type="submit">Aplicar filtros</Button>
         </form>
-      </div>
+      </Card>
       <div className="report-stats">
         <div className="report-stat">
           <span>Ventas completadas</span>
@@ -182,7 +180,7 @@ export default function Reports() {
           <strong>{money(profit)}</strong>
         </div>
       </div>
-      <div className="panel table-panel">
+      <Card className="table-panel">
         <div className="table-toolbar">
           <div>
             <h3>Detalle de ventas</h3>
@@ -236,7 +234,7 @@ export default function Reports() {
         ) : (
           <Empty text="No hay ventas en el periodo consultado." />
         )}
-      </div>
+      </Card>
       <p className="report-note">
         * La utilidad bruta excluye gastos operativos. La utilidad neta estimada
         del negocio se consulta en el Dashboard. Las ventas anuladas no se

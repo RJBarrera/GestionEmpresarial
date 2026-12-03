@@ -3,14 +3,14 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Plus,
   Search,
-  ShoppingCart,
   X,
   Ban,
-  Receipt,
-  Package,
 } from "lucide-react";
 import { apiGet, apiPost, money, number, shortDate, localDate } from "../api";
 import { Modal, Empty, Loading, Notice, Field, Status } from "../components/UI";
+import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
+import SectionHeader from "../components/ui/SectionHeader";
 
 const emptyItem = () => ({ product_id: "", quantity: 1, unit_price: "" });
 const initialForm = () => ({
@@ -148,24 +148,22 @@ export default function Sales() {
   );
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">OPERACIONES COMERCIALES</div>
-          <h1>Ventas</h1>
-          <p>
-            Registra operaciones y controla automáticamente las existencias.
-          </p>
-        </div>
-        <button className="btn btn-primary" onClick={addNew}>
-          <Plus size={18} />
-          Nueva venta
-        </button>
-      </div>
+      <SectionHeader
+        eyebrow="OPERACIONES COMERCIALES"
+        title="Ventas"
+        description="Registra operaciones y controla automáticamente las existencias."
+        actions={
+          <Button onClick={addNew}>
+            <Plus size={18} />
+            Nueva venta
+          </Button>
+        }
+      />
       <Notice onClose={() => setError("")}>{error}</Notice>
       <Notice type="success" onClose={() => setSuccess("")}>
         {success}
       </Notice>
-      <div className="panel table-panel">
+      <Card className="table-panel">
         <div className="table-toolbar">
           <div>
             <h3>Historial de ventas</h3>
@@ -174,6 +172,7 @@ export default function Sales() {
           <div className="search-box">
             <Search size={18} />
             <input
+              aria-label="Buscar venta, cliente o vendedor"
               placeholder="Buscar venta, cliente o vendedor..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -227,6 +226,7 @@ export default function Sales() {
                           className="icon-button icon-danger"
                           onClick={() => cancelSale(r)}
                           title="Anular venta"
+                          aria-label={`Anular venta ${r.id}`}
                         >
                           <Ban size={17} />
                         </button>
@@ -240,7 +240,7 @@ export default function Sales() {
         ) : (
           <Empty text="Registra tu primera venta para comenzar a medir resultados." />
         )}
-      </div>
+      </Card>
       <Modal
         open={modal}
         title="Registrar nueva venta"
@@ -304,16 +304,17 @@ export default function Sales() {
           )}
           <div className="sale-items-header">
             <h3>Productos de la venta</h3>
-            <button
+            <Button
+              variant="outline"
               type="button"
-              className="btn btn-outline btn-small"
+              className="btn-small"
               onClick={() =>
                 setForm({ ...form, items: [...form.items, emptyItem()] })
               }
             >
               <Plus size={15} />
               Agregar producto
-            </button>
+            </Button>
           </div>
           <div className="sale-items">
             {form.items.map((item, i) => {
@@ -377,6 +378,7 @@ export default function Sales() {
                       type="button"
                       className="icon-button icon-danger"
                       title="Quitar producto"
+                      aria-label={`Quitar producto ${i + 1}`}
                       disabled={form.items.length === 1}
                       onClick={() =>
                         setForm({
@@ -417,15 +419,11 @@ export default function Sales() {
             </div>
           </div>
           <div className="form-footer">
-            <button
-              type="button"
-              className="btn btn-quiet"
-              onClick={closeModal}
-            >
+            <Button variant="quiet" type="button" onClick={closeModal}>
               Cancelar
-            </button>
-            <button
-              className="btn btn-primary"
+            </Button>
+            <Button
+              type="submit"
               disabled={
                 saving ||
                 !products.length ||
@@ -434,7 +432,7 @@ export default function Sales() {
               }
             >
               {saving ? "Registrando..." : "Guardar venta"}
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>

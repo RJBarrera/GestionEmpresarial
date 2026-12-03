@@ -6,8 +6,6 @@ import {
   Trash2,
   RotateCcw,
   Package,
-  Users,
-  UserRoundCheck,
 } from "lucide-react";
 import {
   apiGet,
@@ -19,6 +17,9 @@ import {
   number,
 } from "../api";
 import { Modal, Empty, Loading, Notice, Field, Status } from "../components/UI";
+import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
+import SectionHeader from "../components/ui/SectionHeader";
 
 const configs = {
   products: {
@@ -26,7 +27,6 @@ const configs = {
     title: "Inventario",
     subtitle: "Administra tus productos, precios y existencias.",
     singular: "producto",
-    icon: Package,
     fields: [
       { key: "sku", label: "Código / SKU", required: true, readOnly: true },
       { key: "name", label: "Nombre del producto", required: true, wide: true },
@@ -105,7 +105,6 @@ const configs = {
     subtitle:
       "Organiza la información y el historial comercial de tus clientes.",
     singular: "cliente",
-    icon: Users,
     fields: [
       {
         key: "name",
@@ -137,7 +136,6 @@ const configs = {
     title: "Vendedores",
     subtitle: "Registra a tu equipo comercial y consulta sus resultados.",
     singular: "vendedor",
-    icon: UserRoundCheck,
     fields: [
       { key: "name", label: "Nombre completo", required: true, wide: true },
       { key: "email", label: "Correo electrónico", type: "email" },
@@ -295,30 +293,22 @@ export default function Catalog({ kind }) {
   };
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">ADMINISTRACIÓN / CATÁLOGOS</div>
-          <h1>{config.title}</h1>
-          <p>{config.subtitle}</p>
-        </div>
-        {/* <button className="btn btn-primary" onClick={() => openForm()}>
-          <Plus size={18} />
-          Agregar {config.singular}
-        </button> */}
-        <button
-          className="btn btn-primary"
-          onClick={() => openForm()}
-          disabled={generatingSku}
-        >
-          <Plus size={18} />
-          {generatingSku ? "Generando SKU..." : `Agregar ${config.singular}`}
-        </button>
-      </div>
+      <SectionHeader
+        eyebrow="ADMINISTRACIÓN / CATÁLOGOS"
+        title={config.title}
+        description={config.subtitle}
+        actions={
+          <Button onClick={() => openForm()} disabled={generatingSku}>
+            <Plus size={18} />
+            {generatingSku ? "Generando SKU..." : `Agregar ${config.singular}`}
+          </Button>
+        }
+      />
       <Notice onClose={() => setError("")}>{error}</Notice>
       <Notice type="success" onClose={() => setSuccess("")}>
         {success}
       </Notice>
-      <div className="panel table-panel">
+      <Card className="table-panel">
         <div className="table-toolbar">
           <div>
             <h3>Listado de {config.title.toLowerCase()}</h3>
@@ -330,6 +320,7 @@ export default function Catalog({ kind }) {
           <div className="search-box">
             <Search size={18} />
             <input
+              aria-label={`Buscar ${config.singular}`}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={`Buscar ${config.singular}...`}
@@ -410,8 +401,7 @@ export default function Catalog({ kind }) {
             }
           />
         )}
-      </div>
-      {/* MODAL PARA AGREGAR PRODUCTOS */}
+      </Card>
       <Modal
         open={modal}
         onClose={() => setModal(false)}
@@ -451,20 +441,20 @@ export default function Catalog({ kind }) {
             ))}
           </div>
           <div className="form-footer">
-            <button
+            <Button
+              variant="quiet"
               type="button"
-              className="btn btn-quiet"
               onClick={() => setModal(false)}
             >
               Cancelar
-            </button>
-            <button className="btn btn-primary" disabled={saving}>
+            </Button>
+            <Button type="submit" disabled={saving}>
               {saving
                 ? "Guardando..."
                 : editing
                   ? "Guardar cambios"
                   : "Registrar"}
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>

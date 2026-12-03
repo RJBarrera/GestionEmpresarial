@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   X,
   Inbox,
@@ -6,16 +6,54 @@ import {
   AlertCircle,
   CheckCircle2,
 } from "lucide-react";
+import Badge from "./ui/Badge";
 
 export function Modal({ open, title, onClose, children, width = "610px" }) {
+  const dialogRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
-    const handler = (e) => {
-      if (e.key === "Escape") onClose();
+    const previousFocus = document.activeElement;
+    const getFocusableElements = () =>
+      Array.from(
+        dialogRef.current?.querySelectorAll(
+          'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        ) || [],
+      ).filter((element) => element.getClientRects().length > 0);
+
+    getFocusableElements()[0]?.focus();
+    const handler = (event) => {
+      if (event.key === "Escape") {
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusableElements = getFocusableElements();
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      if (!firstElement) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+      } else if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
     };
     document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [open, onClose]);
+    return () => {
+      document.removeEventListener("keydown", handler);
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, [open]);
   if (!open) return null;
   return (
     <div
@@ -25,14 +63,16 @@ export function Modal({ open, title, onClose, children, width = "610px" }) {
       }}
     >
       <div
+        ref={dialogRef}
         className="modal"
-        style={{ maxWidth: width }}
+        style={{ "--modal-width": width }}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-labelledby="modal-title"
+        tabIndex="-1"
       >
         <div className="modal-header">
-          <h2>{title}</h2>
+          <h2 id="modal-title">{title}</h2>
           <button
             type="button"
             className="icon-button"
@@ -50,7 +90,7 @@ export function Modal({ open, title, onClose, children, width = "610px" }) {
 
 export function Empty({ text = "Todavía no hay registros", small = false }) {
   return (
-    <div className={`empty ${small ? "empty-sm" : ""}`}>
+    <div className={`empty ${small ? "empty-sm" : ""}`} role="status">
       <div className="empty-icon">
         <Inbox size={25} />
       </div>
@@ -62,7 +102,7 @@ export function Empty({ text = "Todavía no hay registros", small = false }) {
 
 export function Loading() {
   return (
-    <div className="loading">
+    <div className="loading" role="status" aria-live="polite">
       <LoaderCircle size={22} className="spin" /> Cargando información...
     </div>
   );
@@ -71,7 +111,11 @@ export function Loading() {
 export function Notice({ type = "error", children, onClose }) {
   if (!children) return null;
   return (
-    <div className={`notice notice-${type}`}>
+    <div
+      className={`notice notice-${type}`}
+      role={type === "error" ? "alert" : "status"}
+      aria-live={type === "error" ? "assertive" : "polite"}
+    >
       {type === "success" ? (
         <CheckCircle2 size={17} />
       ) : (
@@ -105,9 +149,9 @@ export function Status({
   inactiveLabel = "Inactivo",
 }) {
   return (
-    <span className={`status ${active ? "status-positive" : "status-muted"}`}>
-      <span className="status-dot" />
+    <Badge tone={active ? "positive" : "muted"} className="status">
+      <span className="status-dot" aria-hidden="true" />
       {active ? activeLabel : inactiveLabel}
-    </span>
+    </Badge>
   );
 }
