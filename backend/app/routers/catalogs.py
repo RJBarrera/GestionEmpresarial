@@ -1,13 +1,32 @@
 from typing import Type
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, func, cast, Numeric
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Product, Customer, Seller
-from ..schemas import ProductInput, ProductOut, CustomerInput, CustomerOut, PersonInput, SellerOut
+from ..schemas import (
+    ProductInput,
+    ProductOut,
+    CustomerInput,
+    CustomerOut,
+    PersonInput,
+    SellerOut,
+)
 
 router = APIRouter(tags=["Catálogos"])
+
+
+def _next_product_sku(db: Session) -> str:
+    max_sku = db.scalar(
+        select(func.max(cast(Product.sku, Numeric))).where(
+            Product.sku.op("~")(r"^[0-9]+$")
+        )
+    )
+
+    next_sku = int(max_sku or 0) + 1
+
+    return str(next_sku).zfill(6)
 
 
 def _all(db: Session, model: type, include_inactive: bool = False):
@@ -37,7 +56,9 @@ def _save(db: Session, model: type, payload, row=None):
         return row
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status_code=409, detail="Dato duplicado o conflicto de integridad")
+        raise HTTPException(
+            status_code=409, detail="Dato duplicado o conflicto de integridad"
+        )
 
 
 def _restore(db: Session, model: type, ident: int):
@@ -56,19 +77,32 @@ def _deactivate(db: Session, model: type, ident: int):
     return {"message": "Registro desactivado correctamente"}
 
 
+@router.get("/products/next-sku")
+def get_next_product_sku(db: Session = Depends(get_db)):
+    return {"sku": _next_product_sku(db)}
+
+
 @router.get("/products", response_model=list[ProductOut])
 def list_products(include_inactive: bool = False, db: Session = Depends(get_db)):
     return _all(db, Product, include_inactive)
 
 
-@router.post("/products", response_model=ProductOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/products", response_model=ProductOut, status_code=status.HTTP_201_CREATED
+)
 def create_product(payload: ProductInput, db: Session = Depends(get_db)):
+    # Evitar la generación simultánea de SKUs
+    db.execute(select(func.pg_advisory_xact_lock(728391)))
+    next_sku = _next_product_sku(db)
+    payload = payload.model_copy(update={"sku": next_sku})
     return _save(db, Product, payload)
 
 
 @router.put("/products/{ident}", response_model=ProductOut)
 def update_product(ident: int, payload: ProductInput, db: Session = Depends(get_db)):
-    return _save(db, Product, payload, _get(db, Product, ident))
+    row = _get(db, Product, ident)
+    payload = payload.model_copy(update={"sku": row.sku})
+    return _save(db, Product, payload, row)
 
 
 @router.delete("/products/{ident}")
@@ -81,7 +115,9 @@ def list_customers(include_inactive: bool = False, db: Session = Depends(get_db)
     return _all(db, Customer, include_inactive)
 
 
-@router.post("/customers", response_model=CustomerOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/customers", response_model=CustomerOut, status_code=status.HTTP_201_CREATED
+)
 def create_customer(payload: CustomerInput, db: Session = Depends(get_db)):
     return _save(db, Customer, payload)
 

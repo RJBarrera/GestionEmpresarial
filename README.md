@@ -73,7 +73,7 @@ Copia `backend/.env.example` como `backend/.env` y reemplaza `DATABASE_URL` seg√
 
 ```bash
 python -m app.init_db
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 ```
 
 - API: http://localhost:8000

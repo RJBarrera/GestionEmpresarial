@@ -28,7 +28,7 @@ const configs = {
     singular: "producto",
     icon: Package,
     fields: [
-      { key: "sku", label: "Código / SKU", required: true },
+      { key: "sku", label: "Código / SKU", required: true, readOnly: true },
       { key: "name", label: "Nombre del producto", required: true, wide: true },
       { key: "category", label: "Categoría", initial: "General" },
       {
@@ -172,6 +172,7 @@ export default function Catalog({ kind }) {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
+  const [generatingSku, setGeneratingSku] = useState(false);
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -202,20 +203,53 @@ export default function Catalog({ kind }) {
       ),
     [rows, search],
   );
-  const openForm = (row = null) => {
-    setEditing(row);
-    setForm(
-      Object.fromEntries(
-        config.fields.map((f) => [
-          f.key,
-          row ? (row[f.key] ?? "") : (f.initial ?? ""),
-        ]),
-      ),
-    );
-    setModal(true);
+  // const openForm = (row = null) => {
+  //   setEditing(row);
+  //   setForm(
+  //     Object.fromEntries(
+  //       config.fields.map((f) => [
+  //         f.key,
+  //         row ? (row[f.key] ?? "") : (f.initial ?? ""),
+  //       ]),
+  //     ),
+  //   );
+  //   setModal(true);
+  //   setError("");
+  //   setSuccess("");
+  // };
+
+  const openForm = async (row = null) => {
     setError("");
     setSuccess("");
+
+    const initialForm = Object.fromEntries(
+      config.fields.map((f) => [
+        f.key,
+        row ? (row[f.key] ?? "") : (f.initial ?? ""),
+      ]),
+    );
+
+    // Generar SKU únicamente para productos nuevos
+    if (kind === "products" && !row) {
+      setGeneratingSku(true);
+
+      try {
+        const response = await apiGet("/products/next-sku");
+
+        initialForm.sku = response.sku;
+      } catch (err) {
+        setError(err.message || "No fue posible generar el SKU.");
+        return;
+      } finally {
+        setGeneratingSku(false);
+      }
+    }
+
+    setEditing(row);
+    setForm(initialForm);
+    setModal(true);
   };
+
   const submit = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -267,9 +301,17 @@ export default function Catalog({ kind }) {
           <h1>{config.title}</h1>
           <p>{config.subtitle}</p>
         </div>
-        <button className="btn btn-primary" onClick={() => openForm()}>
+        {/* <button className="btn btn-primary" onClick={() => openForm()}>
           <Plus size={18} />
           Agregar {config.singular}
+        </button> */}
+        <button
+          className="btn btn-primary"
+          onClick={() => openForm()}
+          disabled={generatingSku}
+        >
+          <Plus size={18} />
+          {generatingSku ? "Generando SKU..." : `Agregar ${config.singular}`}
         </button>
       </div>
       <Notice onClose={() => setError("")}>{error}</Notice>
@@ -369,6 +411,7 @@ export default function Catalog({ kind }) {
           />
         )}
       </div>
+      {/* MODAL PARA AGREGAR PRODUCTOS */}
       <Modal
         open={modal}
         onClose={() => setModal(false)}
@@ -396,6 +439,7 @@ export default function Catalog({ kind }) {
                       step={field.step}
                       min={field.min}
                       required={field.required}
+                      readOnly={field.readOnly || false}
                       value={form[field.key] ?? ""}
                       onChange={(e) =>
                         setForm({ ...form, [field.key]: e.target.value })
