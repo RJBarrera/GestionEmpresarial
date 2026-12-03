@@ -1446,11 +1446,7 @@ textarea.control {
   line-height: 1.6;
 }
 
-@media (max-width: 80rem) {
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+@media (max-width: 72rem) {
   .dashboard-grid {
     grid-template-columns: 1fr;
   }
@@ -1458,6 +1454,18 @@ textarea.control {
   .topbar,
   .page-content {
     padding-inline: var(--space-6);
+  }
+}
+
+@media (max-width: 68rem) {
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1496,6 +1504,17 @@ textarea.control {
 
   .today {
     display: none;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .page-actions {
+    width: 100%;
+    align-items: flex-start;
   }
 
   .dashboard-grid-bottom {
@@ -1718,6 +1737,21 @@ textarea.control {
     gap: var(--space-2);
   }
 
+  .date-filter {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .date-separator {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+  }
+
+  .date-filter input:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
   .report-stat {
     padding: var(--space-3);
   }
@@ -1727,7 +1761,7 @@ textarea.control {
   }
 }
 
-@media (max-width: 26rem) {
+@media (max-width: 30rem) {
   .breadcrumb > span:first-child,
   .breadcrumb > svg {
     display: none;
@@ -1747,16 +1781,16 @@ textarea.control {
     height: 1rem;
   }
 
-  .date-filter {
-    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  .report-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 26rem) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .date-filter label,
-  .date-separator {
-    font-size: var(--font-xs);
-  }
-
-  .stats-grid,
   .report-stats {
     grid-template-columns: 1fr;
   }
@@ -1766,7 +1800,7 @@ textarea.control {
   }
 
   .stat-value {
-    font-size: var(--font-xl);
+    font-size: clamp(1rem, 0.8rem + 1vw, 1.125rem);
   }
 
   .sale-item {
