@@ -1759,6 +1759,12 @@ textarea.control {
   .report-stat strong {
     font-size: var(--font-lg);
   }
+
+  input:not([type="checkbox"]),
+  select,
+  textarea {
+    font-size: var(--font-base);
+  }
 }
 
 @media (max-width: 30rem) {
