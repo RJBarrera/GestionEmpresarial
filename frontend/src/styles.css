@@ -1681,17 +1681,17 @@ textarea.control {
 
   .modal-overlay {
     align-items: flex-end;
-    padding: var(--space-2);
+    padding: var(--space-3);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
   .modal {
-    width: 100%;
-    max-width: 100%;
-    max-height: calc(100vh - var(--space-4));
-    max-height: calc(100dvh - var(--space-4));
-    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-sm);
+    width: 92vw;
+    max-width: 34rem;
+    max-height: 84vh;
+    max-height: min(84dvh, 48rem);
+    border-radius: var(--radius-lg);
   }
 
   .modal-header {
