@@ -1553,6 +1553,19 @@ textarea.control {
   }
 }
 
+@media (min-width: 40.0625rem) and (max-width: 64rem) {
+  .modal-overlay {
+    padding: var(--space-6);
+  }
+
+  .modal {
+    width: 90vw;
+    max-width: 50rem;
+    max-height: 88vh;
+    max-height: min(88dvh, 52rem);
+  }
+}
+
 @media (max-width: 40rem) {
   .topbar {
     min-height: 4rem;
