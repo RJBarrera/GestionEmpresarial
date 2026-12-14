@@ -9,7 +9,7 @@ import {
   localDate,
   shortDate,
 } from "../api";
-import { Empty, Field, Loading, Modal, Notice, Select } from "../components/UI";
+import { Empty, Field, Loading, Modal, Notice, Select, DatePicker } from "../components/UI";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import SectionHeader from "../components/ui/SectionHeader";
@@ -197,13 +197,13 @@ export default function Expenses() {
           <Notice>{error}</Notice>
           <div className="form-grid">
             <Field label="Fecha" required>
-              <input
-                className="control"
-                type="date"
+              <DatePicker
                 required
+                max={localDate()}
                 value={form.expense_date}
-                onChange={(e) =>
-                  setForm({ ...form, expense_date: e.target.value })
+                aria-label="Fecha del gasto"
+                onChange={(value) =>
+                  setForm({ ...form, expense_date: value })
                 }
               />
             </Field>

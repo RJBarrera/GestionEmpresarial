@@ -7,7 +7,7 @@ import {
   number,
   localDate,
 } from "../api";
-import { Loading, Notice, Field, Select } from "../components/UI";
+import { Loading, Notice, Field, Select, DatePicker } from "../components/UI";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import SectionHeader from "../components/ui/SectionHeader";
@@ -166,13 +166,13 @@ export default function Sales() {
 
             <div className="form-grid three-columns sale-operation-grid">
               <Field label="Fecha de venta" required>
-                <input
-                  className="control"
-                  type="date"
+                <DatePicker
                   required
+                  max={localDate()}
                   value={form.sale_date}
-                  onChange={(event) =>
-                    setForm({ ...form, sale_date: event.target.value })
+                  aria-label="Fecha de venta"
+                  onChange={(value) =>
+                    setForm({ ...form, sale_date: value })
                   }
                 />
               </Field>

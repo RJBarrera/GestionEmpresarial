@@ -6,7 +6,10 @@ import {
   AlertCircle,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Check,
+  CalendarDays,
 } from "lucide-react";
 import Badge from "./ui/Badge";
 
@@ -23,6 +26,7 @@ export function Modal({ open, title, onClose, children, width = "610px" }) {
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     const getFocusableElements = () =>
       Array.from(
         dialogRef.current?.querySelectorAll(
@@ -59,12 +63,13 @@ export function Modal({ open, title, onClose, children, width = "610px" }) {
       if (previousFocus instanceof HTMLElement) previousFocus.focus();
     };
   }, [open]);
+
   if (!open) return null;
   return (
     <div
       className="modal-overlay"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
@@ -79,6 +84,7 @@ export function Modal({ open, title, onClose, children, width = "610px" }) {
         <div className="modal-header">
           <h2 id="modal-title">{title}</h2>
           <button
+            ref={triggerRef}
             type="button"
             className="icon-button"
             onClick={onClose}
@@ -175,7 +181,6 @@ export function Select({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const rootRef = useRef(null);
-  const buttonRef = useRef(null);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -187,12 +192,11 @@ export function Select({
   }, [open]);
 
   useEffect(() => {
-    const selectedIndex = options.findIndex(
-      (option) =>
-        String(typeof option === "string" ? option : option.value) ===
-        String(value),
+    const index = options.findIndex((option) =>
+      String(typeof option === "string" ? option : option.value) ===
+      String(value),
     );
-    setActiveIndex(selectedIndex);
+    setActiveIndex(index);
   }, [options, value]);
 
   const normalizedOptions = options.map((option) =>
@@ -207,7 +211,6 @@ export function Select({
   const choose = (option) => {
     setOpen(false);
     onChange(option.value);
-    window.setTimeout(() => setOpen(false), 0);
   };
 
   const handleKeyDown = (event) => {
@@ -219,9 +222,7 @@ export function Select({
       event.preventDefault();
       if (!open) {
         setOpen(true);
-        setActiveIndex((index) =>
-          index < 0 ? 0 : index,
-        );
+        setActiveIndex((index) => (index < 0 ? 0 : index));
         return;
       }
       const direction = event.key === "ArrowDown" ? 1 : -1;
@@ -233,7 +234,7 @@ export function Select({
       );
     }
     if (event.key === "Enter" && open && activeIndex >= 0) {
-      event.preventDefault();
+      event.preventEvent?.();
       choose(normalizedOptions[activeIndex]);
     }
   };
@@ -245,7 +246,6 @@ export function Select({
     >
       {name && <input type="hidden" name={name} value={value || ""} />}
       <button
-        ref={buttonRef}
         type="button"
         className="custom-select-trigger"
         aria-label={ariaLabel || placeholder}
@@ -278,8 +278,7 @@ export function Select({
             </button>
           )}
           {normalizedOptions.map((option, index) => {
-            const selectedOption =
-              String(option.value) === String(value);
+            const selectedOption = String(option.value) === String(value);
             return (
               <button
                 type="button"
@@ -301,6 +300,208 @@ export function Select({
               </button>
             );
           })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const padDate = (value) => String(value).padStart(2, "0");
+
+function dateFromValue(value) {
+  if (!value) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  return new Date(year, month - 1, day);
+}
+
+function dateToValue(date) {
+  return `${date.getFullYear()}-${padDate(date.getMonth() + 1)}-${padDate(date.getDate())}`;
+}
+
+function compareDateValues(left, right) {
+  if (!left || !right) return 0;
+  return left.localeCompare(right);
+}
+
+export function DatePicker({
+  value,
+  onChange,
+  min,
+  max,
+  required = false,
+  disabled = false,
+  name,
+  "aria-label": ariaLabel = "Seleccionar fecha",
+  className = "",
+}) {
+  const [open, setOpen] = useState(false);
+  const [month, setMonth] = useState(() => {
+    const selected = dateFromValue(value);
+    return selected
+      ? new Date(selected.getFullYear(), selected.getMonth(), 1)
+      : new Date();
+  });
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    const selected = dateFromValue(value);
+    if (selected) {
+      setMonth(new Date(selected.getFullYear(), selected.getMonth(), 1));
+    }
+  }, [value]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOutside = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+    };
+  }, [open]);
+
+  const selectedDate = dateFromValue(value);
+  const year = month.getFullYear();
+  const monthIndex = month.getMonth();
+  const monthLabel = month.toLocaleDateString("es-MX", {
+    month: "long",
+    year: "numeric",
+  });
+  const firstDay = new Date(year, monthIndex, 1);
+  const mondayOffset = (firstDay.getDay() + 6) % 7;
+  const gridStart = new Date(year, monthIndex, 1 - mondayOffset);
+  const days = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(
+      gridStart.getFullYear(),
+      gridStart.getMonth(),
+      gridStart.getDate() + index,
+    );
+    return date;
+  });
+
+  const chooseDate = (date) => {
+    const nextValue = dateToValue(date);
+    if (min && compareDateValues(nextValue, min) < 0) return;
+    if (max && compareDateValues(nextValue, max) > 0) return;
+    onChange(nextValue);
+    setOpen(false);
+  };
+
+  const displayValue = selectedDate
+    ? selectedDate.toLocaleDateString("es-MX", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+    : "Seleccionar fecha";
+
+  return (
+    <div
+      ref={rootRef}
+      className={`date-picker ${open ? "date-picker-open" : ""} ${className}`.trim()}
+    >
+      {name && (
+        <input type="hidden" name={name} value={value || ""} required={required} />
+      )}
+      <button
+        type="button"
+        className="date-picker-trigger"
+        aria-label={ariaLabel}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={() => setOpen((current) => !current)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setOpen(false);
+        }}
+      >
+        <span className={selectedDate ? "" : "date-picker-placeholder"}>
+          {displayValue}
+        </span>
+        <CalendarDays size={17} aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          className="date-picker-calendar"
+          role="dialog"
+          aria-label={monthLabel}
+        >
+          <div className="date-picker-header">
+            <button
+              type="button"
+              className="icon-button date-picker-nav"
+              aria-label="Mes anterior"
+              onClick={() => setMonth(new Date(year, monthIndex - 1, 1))}
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <strong>{monthLabel}</strong>
+            <button
+              type="button"
+              className="icon-button date-picker-nav"
+              aria-label="Mes siguiente"
+              onClick={() => setMonth(new Date(year, monthIndex + 1, 1))}
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+          <div className="date-picker-weekdays" aria-hidden="true">
+            {["L", "M", "X", "J", "V", "S", "D"].map((day, index) => (
+              <span key={`${day}-${index}`}>{day}</span>
+            ))}
+          </div>
+          <div className="date-picker-grid">
+            {days.map((date) => {
+              const dateValue = dateToValue(date);
+              const outsideMonth = date.getMonth() !== monthIndex;
+              const selectedDay =
+                selectedDate && dateToValue(selectedDate) === dateValue;
+              const disabledByRange =
+                (min && compareDateValues(dateValue, min) < 0) ||
+                (max && compareDateValues(dateValue, max) > 0);
+              const today = dateToValue(new Date()) === dateValue;
+              return (
+                <button
+                  type="button"
+                  key={dateValue}
+                  className={[
+                    "date-picker-day",
+                    outsideMonth ? "date-picker-day-outside" : "",
+                    selectedDay ? "date-picker-day-selected" : "",
+                    today ? "date-picker-day-today" : "",
+                  ].filter(Boolean).join(" ")}
+                  disabled={disabledByRange}
+                  aria-label={date.toLocaleDateString("es-MX", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                  onClick={() => chooseDate(date)}
+                >
+                  {date.getDate()}
+                </button>
+              );
+            })}
+          </div>
+          <div className="date-picker-footer">
+            <button type="button" onClick={() => setMonth(new Date())}>
+              Mes actual
+            </button>
+            <button
+              type="button"
+              className="date-picker-today"
+              onClick={() => chooseDate(new Date())}
+              disabled={
+                (min && compareDateValues(dateToValue(new Date()), min) < 0) ||
+                (max && compareDateValues(dateToValue(new Date()), max) > 0)
+              }
+            >
+              Hoy
+            </button>
+          </div>
         </div>
       )}
     </div>

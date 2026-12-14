@@ -5,8 +5,8 @@ import {
   FileBarChart2,
   Ban,
 } from "lucide-react";
-import { apiGet, apiPost, monthDates, money, params, shortDate } from "../api";
-import { Empty, Loading, Notice, Status, Select } from "../components/UI";
+import { apiGet, apiPost, monthDates, money, params, shortDate, localDate } from "../api";
+import { Empty, Loading, Notice, Status, Select, DatePicker } from "../components/UI";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import SectionHeader from "../components/ui/SectionHeader";
@@ -150,26 +150,31 @@ export default function Reports() {
         >
           <label>
             Desde
-            <input
-              type="date"
-              className="control"
+            <DatePicker
               required
-              max={filters.end}
+              max={
+                filters.end < localDate()
+                  ? filters.end
+                  : localDate()
+              }
               value={filters.start}
-              onChange={(e) =>
-                setFilters({ ...filters, start: e.target.value })
+              aria-label="Fecha inicial"
+              onChange={(value) =>
+                setFilters({ ...filters, start: value })
               }
             />
           </label>
           <label>
             Hasta
-            <input
-              type="date"
-              className="control"
+            <DatePicker
               required
               min={filters.start}
+              max={localDate()}
               value={filters.end}
-              onChange={(e) => setFilters({ ...filters, end: e.target.value })}
+              aria-label="Fecha final"
+              onChange={(value) =>
+                setFilters({ ...filters, end: value })
+              }
             />
           </label>
           <label>

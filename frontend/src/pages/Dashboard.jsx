@@ -18,8 +18,8 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { apiGet, money, number, monthDates, params } from "../api";
-import { Empty, Loading, Notice } from "../components/UI";
+import { apiGet, money, number, monthDates, params, localDate } from "../api";
+import { Empty, Loading, Notice, DatePicker } from "../components/UI";
 import Card from "../components/ui/Card";
 import SectionHeader from "../components/ui/SectionHeader";
 
@@ -83,23 +83,22 @@ export default function Dashboard() {
             aria-label="Filtrar por periodo"
           >
             <label htmlFor="date-start">Periodo</label>
-            <input
-              id="date-start"
-              type="date"
+            <DatePicker
+              name="date-start"
               aria-label="Fecha inicial"
               value={dates.start}
-              max={dates.end}
-              onChange={(e) => setDates({ ...dates, start: e.target.value })}
+              max={dates.end < localDate() ? dates.end : localDate()}
+              onChange={(value) => setDates({ ...dates, start: value })}
             />
             <span className="date-separator" aria-hidden="true">
               a
             </span>
-            <input
-              type="date"
+            <DatePicker
               aria-label="Fecha final"
               value={dates.end}
               min={dates.start}
-              onChange={(e) => setDates({ ...dates, end: e.target.value })}
+              max={localDate()}
+              onChange={(value) => setDates({ ...dates, end: value })}
             />
           </div>
         }
