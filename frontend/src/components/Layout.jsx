@@ -5,6 +5,7 @@ import {
   ChevronRight,
   PanelLeftOpen,
   Plus,
+  User,
   LogOut,
 } from "lucide-react";
 import { navigationLinks } from "../data/navigation";
@@ -118,7 +119,9 @@ export default function Layout({ onLogout, currentUser }) {
         </nav>
         <div className="sidebar-bottom">
           <div className="workspace-badge">
-            <div className="workspace-avatar">GE</div>
+            <div className="workspace-avatar">
+              <User />
+            </div>
             <div>
               <strong>Cerrar Sesión</strong>
               {/* <small>Espacio de trabajo</small> */}
