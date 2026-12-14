@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BriefcaseBusiness, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { apiPost } from "../api";
 import Button from "../components/ui/Button";
 import { Notice } from "../components/UI";
@@ -29,10 +29,14 @@ export default function Login({ onLogin }) {
       <section className="login-card" aria-labelledby="login-title">
         <div className="login-brand">
           <div className="login-brand-icon">
-            <BriefcaseBusiness size={24} />
+            <img
+              src="/engrane_logo.png"
+              alt="GEARDGOLD"
+              className="login-brand-icon-image"
+            />
           </div>
           <strong>
-            GestionaTU<span>Empresa</span>
+            GEARD<span>GOLD</span>
           </strong>
         </div>
 

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  BriefcaseBusiness,
   CalendarDays,
   ChevronRight,
   PanelLeftOpen,
@@ -84,11 +83,15 @@ export default function Layout({ onLogout, currentUser }) {
       >
         <div className="brand">
           <div className="brand-icon">
-            <BriefcaseBusiness size={22} />
+            <img
+              src="/engrane_logo.png"
+              alt="GEARDGOLD"
+              className="brand-icon-image"
+            />
           </div>
           <div>
             <strong>
-              GestionaTU<span>Empresa</span>
+              GEARD<span>GOLD</span>
             </strong>
             <small>Panel de administración</small>
           </div>
@@ -117,8 +120,8 @@ export default function Layout({ onLogout, currentUser }) {
           <div className="workspace-badge">
             <div className="workspace-avatar">GE</div>
             <div>
-              <strong>Mi empresa</strong>
-              <small>Espacio de trabajo</small>
+              <strong>Cerrar Sesión</strong>
+              {/* <small>Espacio de trabajo</small> */}
             </div>
             <button
               type="button"
