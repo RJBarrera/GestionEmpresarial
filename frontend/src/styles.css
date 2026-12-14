@@ -1265,6 +1265,7 @@ textarea {
 
 .control {
   width: 100%;
+  min-width: 0;
   min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-strong);
@@ -1292,6 +1293,16 @@ textarea {
 textarea.control {
   min-height: 5rem;
   resize: vertical;
+}
+
+input[type="date"].control {
+  min-inline-size: 0;
+  max-width: 100%;
+  block-size: 2.75rem;
+  overflow: hidden;
+  text-overflow: clip;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .form-footer {
@@ -1753,6 +1764,7 @@ textarea.control {
     align-items: center;
     justify-content: center;
     padding: var(--space-3);
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -1764,6 +1776,7 @@ textarea.control {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    overflow-x: hidden;
     margin: auto 0;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
@@ -1782,6 +1795,8 @@ textarea.control {
   .modal-body {
     min-height: 0;
     flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--space-4);
@@ -1791,6 +1806,30 @@ textarea.control {
   .form-grid.three-columns {
     grid-template-columns: 1fr;
     gap: var(--space-4);
+  }
+
+  .form-grid > *,
+  .form-grid.three-columns > * {
+    min-width: 0;
+  }
+
+  input[type="date"].control {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    font-size: max(var(--font-base), 12px);
+  }
+
+  input[type="date"].control::-webkit-datetime-edit {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  input[type="date"].control::-webkit-calendar-picker-indicator {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    padding: 0;
   }
 
   .sale-item {
