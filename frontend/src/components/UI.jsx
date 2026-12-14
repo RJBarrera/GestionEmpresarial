@@ -84,7 +84,6 @@ export function Modal({ open, title, onClose, children, width = "610px" }) {
         <div className="modal-header">
           <h2 id="modal-title">{title}</h2>
           <button
-            ref={triggerRef}
             type="button"
             className="icon-button"
             onClick={onClose}

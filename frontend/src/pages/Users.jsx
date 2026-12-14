@@ -9,6 +9,7 @@ import {
   UserRoundX,
   RotateCcw,
   UsersRound,
+  ShieldAlert,
 } from "lucide-react";
 import {
   apiGet,
@@ -40,6 +41,8 @@ export default function Users() {
   const [modal, setModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(fresh);
+  const [action, setAction] = useState(null);
+  const [acting, setActing] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -74,6 +77,7 @@ export default function Users() {
     setEditing(null);
     setForm(fresh());
     setError("");
+    setAction(null);
     setModal(true);
   };
 
@@ -81,6 +85,7 @@ export default function Users() {
     setEditing(row);
     setForm({ username: row.username, name: row.name, password: "" });
     setError("");
+    setAction(null);
     setModal(true);
   };
 
@@ -110,39 +115,42 @@ export default function Users() {
   };
 
   const disable = async (row) => {
-    if (!window.confirm(`¿Deshabilitar al usuario "${row.username}"?`)) return;
-    try {
-      await apiPatch(`/users/${row.id}/disable`);
-      setSuccess("Usuario deshabilitado.");
-      await load();
-    } catch (err) {
-      setError(err.message);
-    }
+    setModal(false);
+    setAction({ type: "disable", row });
   };
 
   const enable = async (row) => {
-    try {
-      await apiPatch(`/users/${row.id}/enable`);
-      setSuccess("Usuario habilitado.");
-      await load();
-    } catch (err) {
-      setError(err.message);
-    }
+    setModal(false);
+    setAction({ type: "enable", row });
   };
 
   const remove = async (row) => {
-    if (
-      !window.confirm(
-        `¿Eliminar definitivamente al usuario "${row.username}"? Esta acción no se puede deshacer.`,
-      )
-    )
-      return;
+    setModal(false);
+    setAction({ type: "delete", row });
+  };
+
+  const confirmAction = async () => {
+    if (!action) return;
+    const { type, row } = action;
+    setActing(true);
+    setError("");
     try {
-      await apiDelete(`/users/${row.id}`);
-      setSuccess("Usuario eliminado.");
+      if (type === "disable") {
+        await apiPatch(`/users/${row.id}/disable`);
+        setSuccess("Usuario deshabilitado.");
+      } else if (type === "enable") {
+        await apiPatch(`/users/${row.id}/enable`);
+        setSuccess("Usuario habilitado.");
+      } else {
+        await apiDelete(`/users/${row.id}`);
+        setSuccess("Usuario eliminado.");
+      }
+      setAction(null);
       await load();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setActing(false);
     }
   };
 
@@ -373,6 +381,88 @@ export default function Users() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(action)}
+        onClose={() => setAction(null)}
+        title={
+          action?.type === "delete"
+            ? "Eliminar usuario"
+            : action?.type === "disable"
+              ? "Deshabilitar usuario"
+              : "Habilitar usuario"
+        }
+        width="460px"
+      >
+        {action && (
+          <div className="user-action-confirm">
+            <div
+              className={`user-action-icon ${
+                action.type === "delete"
+                  ? "user-action-icon-danger"
+                  : action.type === "disable"
+                    ? "user-action-icon-warning"
+                    : "user-action-icon-positive"
+              }`}
+            >
+              {action.type === "enable" ? (
+                <RotateCcw size={24} />
+              ) : action.type === "delete" ? (
+                <Trash2 size={24} />
+              ) : (
+                <ShieldAlert size={24} />
+              )}
+            </div>
+            <div className="user-action-copy">
+              <strong>
+                {action.type === "delete"
+                  ? `¿Eliminar a "${action.row.username}"?`
+                  : action.type === "disable"
+                    ? `¿Deshabilitar a "${action.row.username}"?`
+                    : `¿Habilitar a "${action.row.username}"?`}
+              </strong>
+              <p>
+                {action.type === "delete"
+                  ? "Esta acción eliminará definitivamente la cuenta y no se podrá deshacer."
+                  : action.type === "disable"
+                    ? "El usuario no podrá iniciar sesión hasta que vuelva a habilitarse."
+                    : "El usuario volverá a poder iniciar sesión en el sistema."}
+              </p>
+            </div>
+            <div className="form-footer user-action-footer">
+              <Button
+                variant="quiet"
+                type="button"
+                onClick={() => setAction(null)}
+                disabled={acting}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                variant={action.type === "delete" ? "quiet" : "primary"}
+                className={
+                  action.type === "delete"
+                    ? "user-action-delete"
+                    : action.type === "disable"
+                      ? "user-action-disable"
+                      : ""
+                }
+                onClick={confirmAction}
+                disabled={acting}
+              >
+                {acting
+                  ? "Procesando..."
+                  : action.type === "delete"
+                    ? "Eliminar usuario"
+                    : action.type === "disable"
+                      ? "Deshabilitar"
+                      : "Habilitar"}
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
     </>
   );

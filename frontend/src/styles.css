@@ -1898,6 +1898,82 @@ input[type="date"].control {
   font-size: var(--font-sm);
 }
 
+.user-action-confirm {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.user-action-icon {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  margin-bottom: var(--space-4);
+  border-radius: 50%;
+}
+
+.user-action-icon-positive {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+
+.user-action-icon-warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.user-action-icon-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.user-action-copy {
+  max-width: 22rem;
+}
+
+.user-action-copy strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: var(--font-lg);
+  line-height: 1.35;
+}
+
+.user-action-copy p {
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+  line-height: 1.6;
+}
+
+.user-action-footer {
+  width: 100%;
+  justify-content: center;
+  margin-top: var(--space-6);
+}
+
+.user-action-delete {
+  border-color: var(--danger-border);
+  background: var(--danger);
+  color: #fff;
+}
+
+.user-action-delete:hover:not(:disabled) {
+  background: #7e332b;
+  color: #fff;
+}
+
+.user-action-disable {
+  border-color: var(--warning);
+  background: var(--warning);
+  color: #fff;
+}
+
+.user-action-disable:hover:not(:disabled) {
+  background: #6b481e;
+  color: #fff;
+}
+
 .report-note {
   max-width: 78ch;
   padding: var(--space-3) var(--space-1);
