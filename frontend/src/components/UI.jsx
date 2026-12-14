@@ -207,7 +207,7 @@ export function Select({
   const choose = (option) => {
     setOpen(false);
     onChange(option.value);
-    requestAnimationFrame(() => buttonRef.current?.focus());
+    window.setTimeout(() => setOpen(false), 0);
   };
 
   const handleKeyDown = (event) => {
@@ -268,7 +268,11 @@ export function Select({
               role="option"
               aria-selected={!value}
               className={`custom-select-option ${!value ? "custom-select-option-selected" : ""}`}
-              onClick={() => choose({ value: "", label: placeholder })}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                choose({ value: "", label: placeholder });
+              }}
             >
               <span>{placeholder}</span>
             </button>
@@ -286,7 +290,11 @@ export function Select({
                 } ${activeIndex === index ? "custom-select-option-active" : ""}`}
                 key={option.value}
                 onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => choose(option)}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  choose(option);
+                }}
               >
                 <span>{option.label}</span>
                 {selectedOption && <Check size={16} aria-hidden="true" />}
