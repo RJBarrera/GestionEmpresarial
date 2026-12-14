@@ -182,8 +182,8 @@ export function Select({
     const closeOutside = (event) => {
       if (!rootRef.current?.contains(event.target)) setOpen(false);
     };
-    document.addEventListener("mousedown", closeOutside);
-    return () => document.removeEventListener("mousedown", closeOutside);
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
   }, [open]);
 
   useEffect(() => {
@@ -205,9 +205,9 @@ export function Select({
   );
 
   const choose = (option) => {
-    onChange(option.value);
     setOpen(false);
-    buttonRef.current?.focus();
+    onChange(option.value);
+    requestAnimationFrame(() => buttonRef.current?.focus());
   };
 
   const handleKeyDown = (event) => {
@@ -243,24 +243,7 @@ export function Select({
       ref={rootRef}
       className={`custom-select ${open ? "custom-select-open" : ""} ${className}`.trim()}
     >
-      <select
-        name={name}
-        value={value}
-        required={required}
-        disabled={disabled}
-        tabIndex="-1"
-        aria-hidden="true"
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="" disabled={required}>
-          {placeholder}
-        </option>
-        {normalizedOptions.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      {name && <input type="hidden" name={name} value={value || ""} />}
       <button
         ref={buttonRef}
         type="button"

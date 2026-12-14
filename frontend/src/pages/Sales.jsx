@@ -100,6 +100,12 @@ export default function Sales() {
     setError("");
     setSuccess("");
     try {
+      if (!form.customer_id) {
+        throw new Error("Selecciona un cliente.");
+      }
+      if (!form.seller_id) {
+        throw new Error("Selecciona un vendedor.");
+      }
       if (!form.items.every(
         (item) => item.product_id && Number(item.quantity) > 0,
       )) {
