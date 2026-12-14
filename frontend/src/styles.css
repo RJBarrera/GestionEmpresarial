@@ -2025,6 +2025,20 @@ input[type="date"].control {
     --font-xs: 0.75rem;
   }
 
+  .date-picker-calendar,
+  .date-filter > .date-picker:nth-of-type(1) .date-picker-calendar,
+  .date-filter > .date-picker:nth-of-type(2) .date-picker-calendar {
+    position: fixed !important;
+    z-index: 160 !important;
+    top: calc(50% + 1.5rem) !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: 50% !important;
+    width: min(20rem, calc(100vw - 2rem)) !important;
+    max-height: calc(100dvh - 2rem) !important;
+    transform: translate(-50%, -50%) !important;
+  }
+
   small,
   .eyebrow,
   .breadcrumb,
