@@ -9,7 +9,7 @@ import {
   localDate,
   shortDate,
 } from "../api";
-import { Empty, Field, Loading, Modal, Notice } from "../components/UI";
+import { Empty, Field, Loading, Modal, Notice, Select } from "../components/UI";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import SectionHeader from "../components/ui/SectionHeader";
@@ -208,16 +208,16 @@ export default function Expenses() {
               />
             </Field>
             <Field label="Categoría" required>
-              <select
-                className="control"
+              <Select
                 required
                 value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-              >
-                {expenseCategories.map((category) => (
-                  <option key={category}>{category}</option>
-                ))}
-              </select>
+                onChange={(value) =>
+                  setForm({ ...form, category: value })
+                }
+                placeholder="Seleccionar categoría"
+                aria-label="Categoría"
+                options={expenseCategories}
+              />
             </Field>
             <Field label="Concepto" required>
               <input

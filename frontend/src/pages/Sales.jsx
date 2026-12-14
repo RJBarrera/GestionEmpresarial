@@ -7,7 +7,7 @@ import {
   number,
   localDate,
 } from "../api";
-import { Loading, Notice, Field } from "../components/UI";
+import { Loading, Notice, Field, Select } from "../components/UI";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import SectionHeader from "../components/ui/SectionHeader";
@@ -171,38 +171,34 @@ export default function Sales() {
                 />
               </Field>
               <Field label="Cliente" required>
-                <select
-                  className="control"
+                <Select
                   required
                   value={form.customer_id}
-                  onChange={(event) =>
-                    setForm({ ...form, customer_id: event.target.value })
+                  onChange={(value) =>
+                    setForm({ ...form, customer_id: value })
                   }
-                >
-                  <option value="">Seleccionar cliente</option>
-                  {customers.map((customer) => (
-                    <option key={customer.id} value={customer.id}>
-                      {customer.name}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Seleccionar cliente"
+                  aria-label="Cliente"
+                  options={customers.map((customer) => ({
+                    value: String(customer.id),
+                    label: customer.name,
+                  }))}
+                />
               </Field>
               <Field label="Vendedor" required>
-                <select
-                  className="control"
+                <Select
                   required
                   value={form.seller_id}
-                  onChange={(event) =>
-                    setForm({ ...form, seller_id: event.target.value })
+                  onChange={(value) =>
+                    setForm({ ...form, seller_id: value })
                   }
-                >
-                  <option value="">Seleccionar vendedor</option>
-                  {sellers.map((seller) => (
-                    <option key={seller.id} value={seller.id}>
-                      {seller.name}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Seleccionar vendedor"
+                  aria-label="Vendedor"
+                  options={sellers.map((seller) => ({
+                    value: String(seller.id),
+                    label: seller.name,
+                  }))}
+                />
               </Field>
             </div>
 
@@ -243,28 +239,23 @@ export default function Sales() {
                   <div className="sale-item" key={index}>
                     <div className="sale-item-product">
                       <Field label="Producto" required>
-                        <select
-                          className="control"
+                        <Select
                           value={item.product_id}
                           required
-                          onChange={(event) =>
+                          onChange={(value) =>
                             updateItem(
                               index,
                               "product_id",
-                              event.target.value,
+                              value,
                             )
                           }
-                        >
-                          <option value="">Seleccionar...</option>
-                          {products.map((candidate) => (
-                            <option
-                              key={candidate.id}
-                              value={candidate.id}
-                            >
-                              {candidate.name} · stock {candidate.stock}
-                            </option>
-                          ))}
-                        </select>
+                          placeholder="Seleccionar producto"
+                          aria-label={`Producto ${index + 1}`}
+                          options={products.map((candidate) => ({
+                            value: String(candidate.id),
+                            label: `${candidate.name} · stock ${candidate.stock}`,
+                          }))}
+                        />
                       </Field>
                       {product && (
                         <small className="stock-hint">

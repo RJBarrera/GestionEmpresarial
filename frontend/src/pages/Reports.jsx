@@ -6,7 +6,7 @@ import {
   Ban,
 } from "lucide-react";
 import { apiGet, apiPost, monthDates, money, params, shortDate } from "../api";
-import { Empty, Loading, Notice, Status } from "../components/UI";
+import { Empty, Loading, Notice, Status, Select } from "../components/UI";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import SectionHeader from "../components/ui/SectionHeader";
@@ -174,21 +174,18 @@ export default function Reports() {
           </label>
           <label>
             Vendedor
-            <select
-              className="control"
+            <Select
               value={filters.seller_id}
-              onChange={(e) =>
-                setFilters({ ...filters, seller_id: e.target.value })
+              onChange={(value) =>
+                setFilters({ ...filters, seller_id: value })
               }
-            >
-              <option value="">Todos los vendedores</option>
-              {sellers.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                  {!r.active ? " (inactivo)" : ""}
-                </option>
-              ))}
-            </select>
+              placeholder="Todos los vendedores"
+              aria-label="Vendedor"
+              options={sellers.map((seller) => ({
+                value: String(seller.id),
+                label: `${seller.name}${!seller.active ? " (inactivo)" : ""}`,
+              }))}
+            />
           </label>
           <Button type="submit">Aplicar filtros</Button>
         </form>

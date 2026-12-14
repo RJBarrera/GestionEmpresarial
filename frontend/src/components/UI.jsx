@@ -1,10 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   X,
   Inbox,
   LoaderCircle,
   AlertCircle,
   CheckCircle2,
+  ChevronDown,
+  Check,
 } from "lucide-react";
 import Badge from "./ui/Badge";
 
@@ -156,5 +158,160 @@ export function Status({
       <span className="status-dot" aria-hidden="true" />
       {active ? activeLabel : inactiveLabel}
     </Badge>
+  );
+}
+
+export function Select({
+  value,
+  onChange,
+  options = [],
+  placeholder = "Seleccionar...",
+  required = false,
+  disabled = false,
+  className = "",
+  name,
+  "aria-label": ariaLabel,
+}) {
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const rootRef = useRef(null);
+  const buttonRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOutside = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", closeOutside);
+    return () => document.removeEventListener("mousedown", closeOutside);
+  }, [open]);
+
+  useEffect(() => {
+    const selectedIndex = options.findIndex(
+      (option) =>
+        String(typeof option === "string" ? option : option.value) ===
+        String(value),
+    );
+    setActiveIndex(selectedIndex);
+  }, [options, value]);
+
+  const normalizedOptions = options.map((option) =>
+    typeof option === "string"
+      ? { value: option, label: option }
+      : option,
+  );
+  const selected = normalizedOptions.find(
+    (option) => String(option.value) === String(value),
+  );
+
+  const choose = (option) => {
+    onChange(option.value);
+    setOpen(false);
+    buttonRef.current?.focus();
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape") {
+      setOpen(false);
+      return;
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!open) {
+        setOpen(true);
+        setActiveIndex((index) =>
+          index < 0 ? 0 : index,
+        );
+        return;
+      }
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      setActiveIndex((index) =>
+        Math.max(
+          0,
+          Math.min(normalizedOptions.length - 1, index + direction),
+        ),
+      );
+    }
+    if (event.key === "Enter" && open && activeIndex >= 0) {
+      event.preventDefault();
+      choose(normalizedOptions[activeIndex]);
+    }
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      className={`custom-select ${open ? "custom-select-open" : ""} ${className}`.trim()}
+    >
+      <select
+        name={name}
+        value={value}
+        required={required}
+        disabled={disabled}
+        tabIndex="-1"
+        aria-hidden="true"
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="" disabled={required}>
+          {placeholder}
+        </option>
+        {normalizedOptions.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <button
+        ref={buttonRef}
+        type="button"
+        className="custom-select-trigger"
+        aria-label={ariaLabel || placeholder}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={() => setOpen((current) => !current)}
+        onKeyDown={handleKeyDown}
+      >
+        <span className={selected ? "" : "custom-select-placeholder"}>
+          {selected ? selected.label : placeholder}
+        </span>
+        <ChevronDown size={17} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="custom-select-menu" role="listbox">
+          {placeholder && (
+            <button
+              type="button"
+              role="option"
+              aria-selected={!value}
+              className={`custom-select-option ${!value ? "custom-select-option-selected" : ""}`}
+              onClick={() => choose({ value: "", label: placeholder })}
+            >
+              <span>{placeholder}</span>
+            </button>
+          )}
+          {normalizedOptions.map((option, index) => {
+            const selectedOption =
+              String(option.value) === String(value);
+            return (
+              <button
+                type="button"
+                role="option"
+                aria-selected={selectedOption}
+                className={`custom-select-option ${
+                  selectedOption ? "custom-select-option-selected" : ""
+                } ${activeIndex === index ? "custom-select-option-active" : ""}`}
+                key={option.value}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => choose(option)}
+              >
+                <span>{option.label}</span>
+                {selectedOption && <Check size={16} aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
