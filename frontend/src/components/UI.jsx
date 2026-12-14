@@ -386,6 +386,7 @@ export function DatePicker({
     if (max && compareDateValues(nextValue, max) > 0) return;
     onChange(nextValue);
     setOpen(false);
+    window.setTimeout(() => setOpen(false), 0);
   };
 
   const displayValue = selectedDate
@@ -426,6 +427,7 @@ export function DatePicker({
           className="date-picker-calendar"
           role="dialog"
           aria-label={monthLabel}
+          onPointerDown={(event) => event.stopPropagation()}
         >
           <div className="date-picker-header">
             <button
@@ -478,7 +480,13 @@ export function DatePicker({
                     month: "long",
                     year: "numeric",
                   })}
-                  onClick={() => chooseDate(date)}
+                  onPointerUp={(event) => {
+                    event.stopPropagation();
+                    chooseDate(date);
+                  }}
+                  onClick={(event) => {
+                    if (event.detail === 0) chooseDate(date);
+                  }}
                 >
                   {date.getDate()}
                 </button>
