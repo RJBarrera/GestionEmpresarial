@@ -9,7 +9,7 @@
   "lang": "es",
   "icons": [
     {
-      "src": "/pwa-512.png",
+      "src": "/engrane_logo-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

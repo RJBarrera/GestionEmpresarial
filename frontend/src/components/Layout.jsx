@@ -85,9 +85,11 @@ export default function Layout({ onLogout, currentUser }) {
         <div className="brand">
           <div className="brand-icon">
             <img
-              src="/engrane_logo.png"
+              src="/engrane_logo-44.png"
               alt="GEARDGOLD"
               className="brand-icon-image"
+              width="44"
+              height="44"
             />
           </div>
           <div>

@@ -30,9 +30,11 @@ export default function Login({ onLogin }) {
         <div className="login-brand">
           <div className="login-brand-icon">
             <img
-              src="/engrane_logo.png"
+              src="/engrane_logo-64.png"
               alt="GEARDGOLD"
               className="login-brand-icon-image"
+              width="64"
+              height="64"
             />
           </div>
           <strong>
