@@ -4,9 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from ..database import get_db
+from ..auth import require_admin
 from ..models import Customer, Product, Sale, SaleItem, Seller, Expense
 
-router = APIRouter(tags=["Dashboard y reportes"])
+router = APIRouter(tags=["Dashboard y reportes"], dependencies=[Depends(require_admin)])
 
 
 def valid_range(start: date, end: date):

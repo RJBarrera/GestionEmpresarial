@@ -4,3 +4,7 @@ SQLAlchemy>=2.0,<3
 psycopg[binary]>=3.2,<4
 pydantic>=2.6,<3
 python-dotenv>=1.0,<2
+PyJWT>=2.10,<3
+argon2-cffi>=25,<26
+pytest>=9,<10
+httpx2>=2.18,<3

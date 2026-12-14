@@ -133,7 +133,9 @@ gestion-empresarial/
 │   │       ├── catalogs.py
 │   │       ├── sales.py
 │   │       ├── expenses.py
-│   │       └── analytics.py
+│   │       ├── analytics.py
+│   │       ├── auth.py
+│   │       └── users.py
 │   └── tests/
 └── frontend/
     ├── package.json
@@ -148,9 +150,9 @@ gestion-empresarial/
 
 ## Seguridad y preparación para producción
 
-**Este proyecto es un prototipo funcional de desarrollo local. No debes exponerlo públicamente ni registrar datos personales reales sin protegerlo.** Actualmente la API no incluye inicio de sesión ni autorización. Antes de usarlo en un negocio real, incorporar:
+**Este proyecto es un prototipo funcional de desarrollo local. No debes exponerlo públicamente ni registrar datos personales reales sin protegerlo.** Incluye inicio de sesión básico con una sesión protegida, pero todavía no implementa perfiles ni permisos. Antes de usarlo en un negocio real, incorporar:
 
-1. Autenticación, contraseñas con hash seguro, perfiles y permisos (administrador, vendedor, consulta).
+1. Perfiles y permisos (administrador, vendedor, consulta), bloqueo por intentos y recuperación segura.
 2. Migraciones Alembic y respaldos automáticos de PostgreSQL.
 3. Auditoría de movimientos de inventario, ventas y cambios financieros.
 4. Pruebas de integración contra PostgreSQL, manejo de impuestos y facturación según alcance.
@@ -158,3 +160,46 @@ gestion-empresarial/
 6. HTTPS, secretos privados, política de acceso CORS por dominio, logging y monitoreo.
 
 Las tablas se crean de forma **explícita** con `python -m app.init_db`, no al iniciar la API. No se incluyen datos de prueba ni se alteran registros históricos automáticamente.
+
+## Acceso y usuarios
+
+La aplicación protege los endpoints `/api` mediante una sesión JWT almacenada en una cookie `HttpOnly`.
+
+Las contraseñas se guardan con Argon2id mediante `argon2-cffi`; no se guarda texto plano.
+
+Antes de iniciar el backend, copia `backend/.env.example` como `backend/.env` y define al menos:
+
+```env
+AUTH_SECRET=secreto_largo_aleatorio_de_al_menos_32_bytes
+AUTH_COOKIE_SECURE=false
+```
+
+Usa `AUTH_COOKIE_SECURE=true` cuando el sitio se entregue por HTTPS.
+
+Los usuarios se crean manualmente desde `backend/` después de crear el esquema:
+
+```powershell
+python -m app.init_db
+python -m app.create_user --username admin --name "Administrador"
+```
+
+La terminal solicitará la contraseña sin mostrarla. Puedes pasarla directamente con `--password`, aunque se recomienda el modo interactivo.
+
+La contraseña mínima es de 12 caracteres y se actualiza mediante Argon2id al volver a ejecutar el comando con el mismo usuario.
+
+También puedes administrar las cuentas desde el apartado **Usuarios** del panel:
+
+- Consultar el total, usuarios habilitados y usuarios deshabilitados.
+- Crear nuevas cuentas.
+- Cambiar nombre de usuario, nombre visible y contraseña.
+- Habilitar o deshabilitar cuentas.
+- Eliminar cuentas que ya no se necesiten.
+
+El sistema impide deshabilitar o eliminar tu propia sesión y mantiene al menos un usuario activo.
+
+## Roles
+
+- El primer usuario configurado es el administrador único.
+- El administrador puede ver todas las opciones y gestionar usuarios.
+- Los usuarios adicionales solo pueden acceder a Clientes, Vendedores y Ventas.
+- La API también bloquea opciones restringidas con `403 Forbidden`.

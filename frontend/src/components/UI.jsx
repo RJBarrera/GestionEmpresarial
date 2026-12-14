@@ -19,6 +19,8 @@ export function Modal({ open, title, onClose, children, width = "610px" }) {
   useEffect(() => {
     if (!open) return;
     const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const getFocusableElements = () =>
       Array.from(
         dialogRef.current?.querySelectorAll(
@@ -50,6 +52,7 @@ export function Modal({ open, title, onClose, children, width = "610px" }) {
     };
     document.addEventListener("keydown", handler);
     return () => {
+      document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handler);
       if (previousFocus instanceof HTMLElement) previousFocus.focus();
     };

@@ -1,9 +1,10 @@
 from typing import Type
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, func, cast, Numeric
+from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from ..database import get_db
+from ..auth import require_admin, require_user
 from ..models import Product, Customer, Seller
 from ..schemas import (
     ProductInput,
@@ -18,13 +19,9 @@ router = APIRouter(tags=["Catálogos"])
 
 
 def _next_product_sku(db: Session) -> str:
-    max_sku = db.scalar(
-        select(func.max(cast(Product.sku, Numeric))).where(
-            Product.sku.op("~")(r"^[0-9]+$")
-        )
-    )
-
-    next_sku = int(max_sku or 0) + 1
+    skus = db.scalars(select(Product.sku)).all()
+    numeric_skus = [int(sku) for sku in skus if sku.isdigit()]
+    next_sku = max(numeric_skus, default=0) + 1
 
     return str(next_sku).zfill(6)
 
@@ -77,91 +74,92 @@ def _deactivate(db: Session, model: type, ident: int):
     return {"message": "Registro desactivado correctamente"}
 
 
-@router.get("/products/next-sku")
+@router.get("/products/next-sku", dependencies=[Depends(require_admin)])
 def get_next_product_sku(db: Session = Depends(get_db)):
     return {"sku": _next_product_sku(db)}
 
 
-@router.get("/products", response_model=list[ProductOut])
+@router.get("/products", response_model=list[ProductOut], dependencies=[Depends(require_user)])
 def list_products(include_inactive: bool = False, db: Session = Depends(get_db)):
     return _all(db, Product, include_inactive)
 
 
 @router.post(
-    "/products", response_model=ProductOut, status_code=status.HTTP_201_CREATED
+    "/products", response_model=ProductOut, status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)]
 )
 def create_product(payload: ProductInput, db: Session = Depends(get_db)):
     # Evitar la generación simultánea de SKUs
-    db.execute(select(func.pg_advisory_xact_lock(728391)))
-    next_sku = _next_product_sku(db)
-    payload = payload.model_copy(update={"sku": next_sku})
+    if db.bind.dialect.name == "postgresql":
+        db.execute(select(func.pg_advisory_xact_lock(728391)))
     return _save(db, Product, payload)
 
 
-@router.put("/products/{ident}", response_model=ProductOut)
+@router.put("/products/{ident}", response_model=ProductOut, dependencies=[Depends(require_admin)])
 def update_product(ident: int, payload: ProductInput, db: Session = Depends(get_db)):
     row = _get(db, Product, ident)
     payload = payload.model_copy(update={"sku": row.sku})
     return _save(db, Product, payload, row)
 
 
-@router.delete("/products/{ident}")
+@router.delete("/products/{ident}", dependencies=[Depends(require_admin)])
 def delete_product(ident: int, db: Session = Depends(get_db)):
     return _deactivate(db, Product, ident)
 
 
-@router.get("/customers", response_model=list[CustomerOut])
+@router.get("/customers", response_model=list[CustomerOut], dependencies=[Depends(require_user)])
 def list_customers(include_inactive: bool = False, db: Session = Depends(get_db)):
     return _all(db, Customer, include_inactive)
 
 
 @router.post(
-    "/customers", response_model=CustomerOut, status_code=status.HTTP_201_CREATED
+    "/customers", response_model=CustomerOut, status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_user)]
 )
 def create_customer(payload: CustomerInput, db: Session = Depends(get_db)):
     return _save(db, Customer, payload)
 
 
-@router.put("/customers/{ident}", response_model=CustomerOut)
+@router.put("/customers/{ident}", response_model=CustomerOut, dependencies=[Depends(require_user)])
 def update_customer(ident: int, payload: CustomerInput, db: Session = Depends(get_db)):
     return _save(db, Customer, payload, _get(db, Customer, ident))
 
 
-@router.delete("/customers/{ident}")
+@router.delete("/customers/{ident}", dependencies=[Depends(require_user)])
 def delete_customer(ident: int, db: Session = Depends(get_db)):
     return _deactivate(db, Customer, ident)
 
 
-@router.get("/sellers", response_model=list[SellerOut])
+@router.get("/sellers", response_model=list[SellerOut], dependencies=[Depends(require_user)])
 def list_sellers(include_inactive: bool = False, db: Session = Depends(get_db)):
     return _all(db, Seller, include_inactive)
 
 
-@router.post("/sellers", response_model=SellerOut, status_code=status.HTTP_201_CREATED)
+@router.post("/sellers", response_model=SellerOut, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_user)])
 def create_seller(payload: PersonInput, db: Session = Depends(get_db)):
     return _save(db, Seller, payload)
 
 
-@router.put("/sellers/{ident}", response_model=SellerOut)
+@router.put("/sellers/{ident}", response_model=SellerOut, dependencies=[Depends(require_user)])
 def update_seller(ident: int, payload: PersonInput, db: Session = Depends(get_db)):
     return _save(db, Seller, payload, _get(db, Seller, ident))
 
 
-@router.delete("/sellers/{ident}")
+@router.delete("/sellers/{ident}", dependencies=[Depends(require_user)])
 def delete_seller(ident: int, db: Session = Depends(get_db)):
     return _deactivate(db, Seller, ident)
 
 
-@router.patch("/products/{ident}/restore")
+@router.patch("/products/{ident}/restore", dependencies=[Depends(require_admin)])
 def restore_product(ident: int, db: Session = Depends(get_db)):
     return _restore(db, Product, ident)
 
 
-@router.patch("/customers/{ident}/restore")
+@router.patch("/customers/{ident}/restore", dependencies=[Depends(require_user)])
 def restore_customer(ident: int, db: Session = Depends(get_db)):
     return _restore(db, Customer, ident)
 
 
-@router.patch("/sellers/{ident}/restore")
+@router.patch("/sellers/{ident}/restore", dependencies=[Depends(require_user)])
 def restore_seller(ident: int, db: Session = Depends(get_db)):
     return _restore(db, Seller, ident)

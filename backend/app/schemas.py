@@ -105,3 +105,76 @@ class ExpenseInput(BaseModel):
 
 class ExpenseOut(ExpenseInput, Out):
     id: int
+
+
+class LoginInput(BaseModel):
+    username: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class CurrentUserOut(BaseModel):
+    id: int
+    username: str
+    name: str
+    is_admin: bool
+
+
+class UserCreateInput(BaseModel):
+    username: str = Field(min_length=1, max_length=100)
+    name: str = Field(min_length=1, max_length=180)
+    password: str = Field(min_length=12, max_length=128)
+
+    @field_validator("username")
+    @classmethod
+    def strip_username(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Usuario requerido")
+        return value
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Nombre requerido")
+        return value
+
+
+class UserUpdateInput(BaseModel):
+    username: str = Field(min_length=1, max_length=100)
+    name: str = Field(min_length=1, max_length=180)
+    password: str | None = Field(default=None, max_length=128)
+
+    @field_validator("username")
+    @classmethod
+    def strip_username(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Usuario requerido")
+        return value
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Nombre requerido")
+        return value
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return None
+        if len(value) < 12:
+            raise ValueError("La contraseña debe tener al menos 12 caracteres")
+        return value
+
+
+class UserOut(Out):
+    id: int
+    username: str
+    name: str
+    active: bool
+    is_admin: bool

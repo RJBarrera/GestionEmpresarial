@@ -7,6 +7,7 @@ export async function api(path, options = {}) {
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       ...options,
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...(options.headers || {}),

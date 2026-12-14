@@ -4,10 +4,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 from ..database import get_db
+from ..auth import require_user
 from ..models import Customer, Product, Sale, SaleItem, Seller
 from ..schemas import SaleInput, SaleOut
 
-router = APIRouter(prefix="/sales", tags=["Ventas"])
+router = APIRouter(prefix="/sales", tags=["Ventas"], dependencies=[Depends(require_user)])
 
 
 def serialize_sale(sale: Sale) -> dict:

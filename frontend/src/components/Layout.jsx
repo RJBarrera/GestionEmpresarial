@@ -6,21 +6,25 @@ import {
   ChevronRight,
   PanelLeftOpen,
   Plus,
+  LogOut,
 } from "lucide-react";
 import { navigationLinks } from "../data/navigation";
 import Button from "./ui/Button";
 import Container from "./ui/Container";
 
-export default function Layout() {
+export default function Layout({ onLogout, currentUser }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButtonRef = useRef(null);
   const sidebarRef = useRef(null);
   const wasMenuOpen = useRef(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const visibleLinks = navigationLinks.filter(
+    (page) => currentUser?.is_admin || !page.adminOnly,
+  );
   const current =
-    navigationLinks.find((page) => page.to === location.pathname) ||
-    navigationLinks[0];
+    visibleLinks.find((page) => page.to === location.pathname) ||
+    visibleLinks[0];
   const today = new Date().toLocaleDateString("es-MX", {
     weekday: "long",
     day: "numeric",
@@ -91,7 +95,7 @@ export default function Layout() {
         </div>
         <p className="sidebar-title">MENÚ PRINCIPAL</p>
         <nav className="sidebar-nav" aria-label="Secciones de la empresa">
-          {navigationLinks.map(({ to, name, icon: Icon }) => (
+          {visibleLinks.map(({ to, name, icon: Icon }) => (
             <NavLink
               key={to}
               end={to === "/"}
@@ -116,6 +120,15 @@ export default function Layout() {
               <strong>Mi empresa</strong>
               <small>Espacio de trabajo</small>
             </div>
+            <button
+              type="button"
+              className="icon-button sidebar-logout"
+              onClick={onLogout}
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+            >
+              <LogOut size={17} />
+            </button>
           </div>
         </div>
       </aside>
@@ -159,7 +172,7 @@ export default function Layout() {
           key={location.pathname}
           id="main-content"
         >
-          <Outlet />
+          <Outlet context={{ currentUser }} />
         </Container>
       </div>
     </div>

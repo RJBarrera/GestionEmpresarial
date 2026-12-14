@@ -6,8 +6,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 os.environ["DATABASE_URL"] = f"sqlite+pysqlite:///{Path(tempfile.mkdtemp()) / 'test.db'}"
+os.environ["AUTH_SECRET"] = "test-secret-long-enough-for-authentication-tests"
 from app.database import Base, engine  # noqa: E402
 from app import models  # noqa: F401,E402
+from app.auth import password_hash  # noqa: E402
 from app.main import app  # noqa: E402
 
 
@@ -16,6 +18,22 @@ def client():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     with TestClient(app) as client:
+        from app.database import SessionLocal
+        db = SessionLocal()
+        db.add(models.User(
+            username="admin",
+            name="Administrador",
+            password_hash=password_hash("ContraseñaSegura123"),
+            active=True,
+            is_admin=True,
+        ))
+        db.commit()
+        db.close()
+        login = client.post("/api/auth/login", json={
+            "username": "admin",
+            "password": "ContraseñaSegura123",
+        })
+        assert login.status_code == 200, login.text
         yield client
 
 
@@ -108,3 +126,88 @@ def test_catalog_reactivation_and_expense_edit(client):
     assert edited.json()["amount"] == "45.00"
     assert client.delete(f"/api/expenses/{expense_id}").status_code == 200
     assert client.get("/api/expenses").json() == []
+
+
+def test_login_logout_and_protected_endpoints(client):
+    with TestClient(app) as unauthenticated:
+        assert unauthenticated.get("/api/products").status_code == 401
+        wrong = unauthenticated.post("/api/auth/login", json={
+            "username": "admin",
+            "password": "contraseñaIncorrecta",
+        })
+        assert wrong.status_code == 401
+        correct = unauthenticated.post("/api/auth/login", json={
+            "username": "admin",
+            "password": "ContraseñaSegura123",
+        })
+        assert correct.status_code == 200
+        assert unauthenticated.get("/api/auth/me").json()["username"] == "admin"
+        assert unauthenticated.post("/api/auth/logout").status_code == 200
+        assert unauthenticated.get("/api/auth/me").status_code == 401
+
+
+def test_manage_users(client):
+    created = client.post("/api/users", json={
+        "username": "operador",
+        "name": "Operador",
+        "password": "ContraseñaOperador123",
+    })
+    assert created.status_code == 201
+    user_id = created.json()["id"]
+
+    users = client.get("/api/users").json()
+    assert len(users) == 2
+
+    updated = client.put(f"/api/users/{user_id}", json={
+        "username": "operador2",
+        "name": "Operador principal",
+        "password": "NuevaContraseña123",
+    })
+    assert updated.status_code == 200
+    assert updated.json()["username"] == "operador2"
+
+    disabled = client.patch(f"/api/users/{user_id}/disable")
+    assert disabled.status_code == 200
+    assert disabled.json()["active"] is False
+
+    enabled = client.patch(f"/api/users/{user_id}/enable")
+    assert enabled.status_code == 200
+    assert enabled.json()["active"] is True
+
+    assert client.delete(f"/api/users/{user_id}").status_code == 200
+    assert len(client.get("/api/users").json()) == 1
+    assert client.patch("/api/users/1/disable").status_code == 409
+    assert client.delete("/api/users/1").status_code == 409
+
+
+def test_operator_permissions(client):
+    product_id, customer_id, seller_id = add_basics(client)
+    created = client.post("/api/users", json={
+        "username": "operador",
+        "name": "Operador",
+        "password": "ContraseñaOperador123",
+    })
+    assert created.status_code == 201
+    assert created.json()["is_admin"] is False
+
+    with TestClient(app) as operator:
+        login = operator.post("/api/auth/login", json={
+            "username": "operador",
+            "password": "ContraseñaOperador123",
+        })
+        assert login.status_code == 200
+        assert login.json()["is_admin"] is False
+        assert operator.get("/api/customers").status_code == 200
+        assert operator.get("/api/sellers").status_code == 200
+        assert operator.get("/api/sales").status_code == 200
+        assert operator.get("/api/products").status_code == 200
+        sale = operator.post("/api/sales", json={
+            "sale_date": "2026-11-16",
+            "customer_id": customer_id,
+            "seller_id": seller_id,
+            "items": [{"product_id": product_id, "quantity": 1}],
+        })
+        assert sale.status_code == 201
+        assert operator.get("/api/dashboard/summary?start=2026-11-01&end=2026-11-30").status_code == 403
+        assert operator.get("/api/expenses").status_code == 403
+        assert operator.get("/api/users").status_code == 403

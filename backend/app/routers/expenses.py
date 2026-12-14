@@ -2,10 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ..database import get_db
+from ..auth import require_admin
 from ..models import Expense
 from ..schemas import ExpenseInput, ExpenseOut
 
-router = APIRouter(prefix="/expenses", tags=["Gastos"])
+router = APIRouter(prefix="/expenses", tags=["Gastos"], dependencies=[Depends(require_admin)])
 
 
 @router.get("", response_model=list[ExpenseOut])
