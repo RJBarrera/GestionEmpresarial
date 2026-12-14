@@ -1390,6 +1390,36 @@ input[type="date"].control {
   font-size: var(--font-base);
 }
 
+.sale-form-panel {
+  padding: var(--space-6);
+}
+
+.sale-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
+}
+
+.sale-form-heading h2 {
+  margin-top: var(--space-1);
+  color: var(--text-primary);
+  font-size: var(--font-h3);
+}
+
+.sale-operation-grid {
+  margin-bottom: var(--space-5);
+}
+
+.sale-notes-grid {
+  grid-template-columns: 1fr;
+  margin-bottom: var(--space-5);
+}
+
+.sale-form-footer {
+  margin-top: var(--space-5);
+}
+
 .sale-grand-total strong {
   color: var(--text-primary);
   font-size: var(--font-h3);
@@ -1868,6 +1898,18 @@ input[type="date"].control {
 
   .sale-summary {
     padding: var(--space-3);
+  }
+
+  .sale-form-panel {
+    padding: var(--space-4);
+  }
+
+  .sale-form-heading {
+    margin-bottom: var(--space-4);
+  }
+
+  .sale-operation-grid {
+    margin-bottom: var(--space-4);
   }
 
   .sale-grand-total {

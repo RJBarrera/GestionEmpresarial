@@ -104,7 +104,7 @@ export default function Expenses() {
     <>
       <SectionHeader
         eyebrow="CONTROL FINANCIERO"
-        title="Gastos"
+        // title="Gastos"
         description="Registra los egresos operativos utilizados para calcular la utilidad."
         actions={
           <Button onClick={() => open()}>

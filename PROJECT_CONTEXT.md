@@ -480,7 +480,8 @@ Antes de resolver las rutas protegidas, `App.jsx` consulta `/api/auth/me`.
 Si no existe sesion valida, muestra `Login.jsx`; si existe, renderiza la aplicacion.
 `Login.jsx` ofrece usuario, contraseña con opcion de visibilidad y cierre de sesion desde el sidebar.
 
-La ruta `/ventas?new=1` abre automaticamente el modal de nueva venta.
+La ruta `/ventas` muestra directamente el formulario fijo de registro.
+El botón del topbar de Registrar venta navega a `/ventas`.
 
 ### Navegacion
 
@@ -581,17 +582,16 @@ Usa `Catalog` con `kind="sellers"`.
 
 ### Ventas
 
-- Carga en paralelo ventas, productos, clientes y vendedores.
-- Permite buscar por folio, cliente, vendedor y fecha.
+- Carga en paralelo productos, clientes y vendedores.
+- Es una pagina fija de registro, sin historial ni modal.
 - Permite agregar multiples productos.
 - Al elegir producto, usa su precio de venta como precio inicial.
 - Permite modificar el precio unitario de cada linea.
 - Calcula una vista previa del total.
 - Impide registrar si no existen catalogos activos.
-- Puede iniciar desde la ruta `/ventas?new=1`.
-- Permite anular ventas completadas.
+- Limpia el formulario despues de registrar una venta.
 
-Al anular se confirma en `window.confirm`. La interfaz recarga la tabla y el historial despues de la operacion.
+El historial, la anulacion y los filtros quedan concentrados en Reportes.
 
 ### Gastos
 
@@ -608,6 +608,7 @@ Al anular se confirma en `window.confirm`. La interfaz recarga la tabla y el his
 - Exporta todas las filas recibidas a CSV con BOM UTF-8.
 - Protege celdas CSV contra contenido que pudiera interpretarse como formula.
 - Calcula ventas completadas, total vendido y utilidad bruta.
+- Permite anular ventas completadas y actualiza el estado de la tabla.
 - Las ventas anuladas permanecen en el detalle pero no cuentan en los totales completados.
 - El backend limita la consulta a 2,000 operaciones.
 

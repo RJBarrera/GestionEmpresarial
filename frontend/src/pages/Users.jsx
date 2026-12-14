@@ -150,7 +150,7 @@ export default function Users() {
     <>
       <SectionHeader
         eyebrow="ADMINISTRACIÓN / SEGURIDAD"
-        title="Usuarios"
+        // title="Usuarios"
         description="Crea y administra las cuentas con acceso al sistema."
         actions={
           <Button onClick={openCreate}>

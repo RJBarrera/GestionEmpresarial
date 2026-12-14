@@ -295,7 +295,7 @@ export default function Catalog({ kind }) {
     <>
       <SectionHeader
         eyebrow="ADMINISTRACIÓN / CATÁLOGOS"
-        title={config.title}
+        // title={config.title}
         description={config.subtitle}
         actions={
           <Button onClick={() => openForm()} disabled={generatingSku}>

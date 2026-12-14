@@ -159,7 +159,7 @@ export default function Layout({ onLogout, currentUser }) {
             </div>
             <Button
               className="topbar-new"
-              onClick={() => navigate("/ventas?new=1")}
+              onClick={() => navigate("/ventas")}
             >
               <Plus size={17} />
               Registrar venta

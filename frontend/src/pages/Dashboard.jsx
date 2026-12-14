@@ -74,7 +74,7 @@ export default function Dashboard() {
     <>
       <SectionHeader
         eyebrow="RESUMEN DEL NEGOCIO"
-        title="Pantalla Principal"
+        // title="Pantalla Principal"
         description="Monitorea las operaciones y el desempeño de tu empresa."
         actions={
           <div

@@ -3,9 +3,9 @@ import {
   Download,
   Filter,
   FileBarChart2,
-  ChartNoAxesColumn,
+  Ban,
 } from "lucide-react";
-import { apiGet, monthDates, money, params, shortDate } from "../api";
+import { apiGet, apiPost, monthDates, money, params, shortDate } from "../api";
 import { Empty, Loading, Notice, Status } from "../components/UI";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
@@ -60,6 +60,7 @@ export default function Reports() {
   const [sellers, setSellers] = useState([]);
   const [rows, setRows] = useState([]);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     apiGet("/sellers?include_inactive=true")
@@ -91,11 +92,34 @@ export default function Reports() {
   );
   const total = completed.reduce((s, r) => s + Number(r.total), 0);
   const profit = completed.reduce((s, r) => s + Number(r.gross_profit), 0);
+
+  const cancelSale = async (row) => {
+    if (
+      !window.confirm(
+        `¿Anular la venta #${row.id}? Se devolverán las unidades al inventario y ya no contará en los resultados.`,
+      )
+    )
+      return;
+
+    try {
+      await apiPost(`/sales/${row.id}/cancel`, {});
+      setSuccess("Venta anulada y existencias restauradas.");
+      setRows((current) =>
+        current.map((currentRow) =>
+          currentRow.id === row.id
+            ? { ...currentRow, status: "cancelled" }
+            : currentRow,
+        ),
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  };
   return (
     <>
       <SectionHeader
         eyebrow="ANÁLISIS Y REPORTERÍA"
-        title="Reportes"
+        // title="Reportes"
         description="Consulta tus ventas por fecha y vendedor; exporta los resultados a CSV."
         actions={
           <Button
@@ -109,6 +133,9 @@ export default function Reports() {
         }
       />
       <Notice>{error}</Notice>
+      <Notice type="success" onClose={() => setSuccess("")}>
+        {success}
+      </Notice>
       <Card className="report-filter">
         <div className="filter-title">
           <Filter size={19} />
@@ -203,6 +230,7 @@ export default function Reports() {
                   <th>COSTO</th>
                   <th>UTILIDAD BRUTA</th>
                   <th>ESTATUS</th>
+                  <th className="actions-heading">ACCIÓN</th>
                 </tr>
               </thead>
               <tbody>
@@ -225,6 +253,18 @@ export default function Reports() {
                         activeLabel="Completada"
                         inactiveLabel="Anulada"
                       />
+                    </td>
+                    <td>
+                      {r.status === "completed" && (
+                        <button
+                          className="icon-button icon-danger"
+                          onClick={() => cancelSale(r)}
+                          title="Anular venta"
+                          aria-label={`Anular venta ${r.id}`}
+                        >
+                          <Ban size={17} />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
