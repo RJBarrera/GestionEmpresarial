@@ -21,13 +21,29 @@ export async function api(path, options = {}) {
   }
   if (!response.ok) {
     let detail = "No se pudo completar la solicitud";
+    let errorDetail;
     try {
       const result = await response.json();
-      detail = typeof result.detail === "string" ? result.detail : detail;
+      errorDetail = result.detail;
+      if (typeof errorDetail === "string") {
+        detail = errorDetail;
+      } else if (
+        errorDetail &&
+        typeof errorDetail === "object" &&
+        typeof errorDetail.message === "string"
+      ) {
+        detail = errorDetail.message;
+      }
     } catch {
       /* respuesta sin JSON */
     }
-    throw new Error(detail);
+    const error = new Error(detail);
+    error.status = response.status;
+    if (errorDetail && typeof errorDetail === "object") {
+      error.code = errorDetail.code;
+      error.data = errorDetail;
+    }
+    throw error;
   }
   if (response.status === 204) return null;
   return response.json();

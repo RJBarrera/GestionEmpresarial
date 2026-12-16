@@ -394,11 +394,13 @@ Reglas de venta:
 2. Los items se agrupan por `product_id`.
 3. Las filas de producto se bloquean con `FOR UPDATE`.
 4. Se valida el stock para la cantidad acumulada.
-5. Si falta stock, se devuelve 409 y se revierte toda la transaccion.
-6. Se crea `Sale` con estado `completed`.
-7. Se crean `SaleItem` con nombre, precio y costo historicos.
-8. Se resta el stock de cada producto.
-9. Se hace `commit` de toda la operacion.
+5. El precio de cada linea siempre se toma de `Product.sale_price` en PostgreSQL; el precio recibido se usa solo para detectar si cambio durante la captura.
+6. Si el precio recibido difiere del actual, se devuelve 409 con el precio vigente y se revierte toda la transaccion; el cliente debe revisar el nuevo total y volver a confirmar.
+7. Si falta stock, se devuelve 409 y se revierte toda la transaccion.
+8. Se crea `Sale` con estado `completed`.
+9. Se crean `SaleItem` con nombre, precio y costo historicos.
+10. Se resta el stock de cada producto.
+11. Se hace `commit` de toda la operacion.
 
 Al anular:
 
@@ -585,9 +587,9 @@ Usa `Catalog` con `kind="sellers"`.
 - Carga en paralelo productos, clientes y vendedores.
 - Es una pagina fija de registro, sin historial ni modal.
 - Permite agregar multiples productos.
-- Al elegir producto, usa su precio de venta como precio inicial.
-- Permite modificar el precio unitario de cada linea.
-- Calcula una vista previa del total.
+- Al elegir producto, carga su precio de venta en el campo unitario de solo lectura.
+- Calcula el subtotal por linea y el total de la venta en la vista previa.
+- Si el backend detecta que el precio cambio desde la carga del catalogo, actualiza cada linea afectada y el usuario debe volver a registrar para confirmar.
 - Impide registrar si no existen catalogos activos.
 - Limpia el formulario despues de registrar una venta.
 
@@ -750,6 +752,8 @@ Usan SQLite temporal mediante `sqlite+pysqlite`. No modifican PostgreSQL.
 Cobertura actual:
 
 - Creacion de venta, gasto y dashboard.
+- Rechazo de precios manipulados y confirmacion obligatoria cuando cambia el precio del catalogo.
+- Conservacion de precios historicos al cambiar el precio de un producto.
 - Calculo de ingresos, costos y utilidad neta.
 - Cancelacion de venta.
 - Restauracion de stock.

@@ -68,6 +68,28 @@ def create_sale(payload: SaleInput, db: Session = Depends(get_db)):
                 raise HTTPException(status_code=409, detail=f"Stock insuficiente para {product.name}: quedan {product.stock}")
             products[product_id] = product
 
+        changed_prices = {}
+        for line in payload.items:
+            product = products[line.product_id]
+            if line.unit_price is not None and line.unit_price != product.sale_price:
+                changed_prices[product.id] = {
+                    "product_id": product.id,
+                    "unit_price": str(product.sale_price),
+                }
+        if changed_prices:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "sale_price_changed",
+                    "message": (
+                        "El precio de uno o más productos no coincide con el "
+                        "catálogo vigente. Se actualizó el importe; revisa el "
+                        "total y vuelve a registrar la venta."
+                    ),
+                    "prices": list(changed_prices.values()),
+                },
+            )
+
         sale = Sale(
             sale_date=payload.sale_date, customer_id=payload.customer_id,
             seller_id=payload.seller_id, notes=payload.notes, total=Decimal("0"),
@@ -78,7 +100,7 @@ def create_sale(payload: SaleInput, db: Session = Depends(get_db)):
         total, cost_total = Decimal("0"), Decimal("0")
         for line in payload.items:
             product = products[line.product_id]
-            price = line.unit_price if line.unit_price is not None else product.sale_price
+            price = product.sale_price
             subtotal = price * line.quantity
             total += subtotal
             cost_total += product.cost_price * line.quantity

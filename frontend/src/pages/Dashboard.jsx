@@ -109,7 +109,7 @@ export default function Dashboard() {
       ) : (
         data && (
           <>
-            <section className="welcome-banner" aria-labelledby="overview-title">
+            {/* <section className="welcome-banner" aria-labelledby="overview-title">
               <div>
                 <span className="banner-kicker">VISTA GENERAL</span>
                 <h2 id="overview-title">Tu negocio, en un solo lugar.</h2>
@@ -120,7 +120,7 @@ export default function Dashboard() {
                   Explorar reportes <ArrowRight size={17} />
                 </Link>
               </div>
-            </section>
+            </section> */}
             <section className="stats-grid" aria-label="Indicadores financieros">
               {stats.map(({ key, label, sub }) => (
                 <article className="stat-card" key={key}>

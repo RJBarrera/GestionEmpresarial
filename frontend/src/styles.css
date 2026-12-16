@@ -18,7 +18,7 @@
   --border-strong: #c3ced8;
   --accent: #1e6aa6;
   --accent-hover: #174f7d;
-  --accent-soft: #e2eef8;
+  --accent-soft: #ebf1f7;
   --sidebar: #192d40;
   --sidebar-text: #f3f6f9;
   --sidebar-muted: #becbd6;
@@ -1734,6 +1734,13 @@ input[type="date"].control {
 }
 
 .stock-hint {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+}
+
+.sale-item-subtotal {
   display: block;
   margin-top: var(--space-2);
   color: var(--text-secondary);

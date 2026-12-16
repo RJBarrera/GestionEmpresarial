@@ -94,6 +94,69 @@ def test_insufficient_stock_rolls_back_and_duplicate_sku(client):
     assert client.get("/api/dashboard/summary?start=2026-11-30&end=2026-11-01").status_code == 422
 
 
+def test_sale_rejects_client_price_and_uses_current_catalog_price(client):
+    product_id, customer_id, seller_id = add_basics(client)
+    payload = {
+        "sale_date": "2026-11-16", "customer_id": customer_id,
+        "seller_id": seller_id,
+        "items": [{"product_id": product_id, "quantity": 1, "unit_price": "1.00"}],
+    }
+
+    rejected = client.post("/api/sales", json=payload)
+
+    assert rejected.status_code == 409
+    assert rejected.json()["detail"]["code"] == "sale_price_changed"
+    assert rejected.json()["detail"]["prices"] == [
+        {"product_id": product_id, "unit_price": "150.00"}
+    ]
+    assert client.get("/api/products").json()[0]["stock"] == 4
+    assert client.get("/api/sales").json() == []
+
+
+def test_price_change_requires_confirmation_and_preserves_sale_history(client):
+    product_id, customer_id, seller_id = add_basics(client)
+    first_sale = client.post("/api/sales", json={
+        "sale_date": "2026-11-16", "customer_id": customer_id,
+        "seller_id": seller_id,
+        "items": [{"product_id": product_id, "quantity": 1, "unit_price": "150.00"}],
+    })
+    assert first_sale.status_code == 201
+
+    product = client.get("/api/products").json()[0]
+    changed = client.put(f"/api/products/{product_id}", json={
+        "sku": product["sku"], "name": product["name"],
+        "category": product["category"], "cost_price": product["cost_price"],
+        "sale_price": "175.00", "stock": product["stock"],
+        "min_stock": product["min_stock"],
+    })
+    assert changed.status_code == 200
+
+    stale_sale = client.post("/api/sales", json={
+        "sale_date": "2026-11-16", "customer_id": customer_id,
+        "seller_id": seller_id,
+        "items": [{"product_id": product_id, "quantity": 1, "unit_price": "150.00"}],
+    })
+    assert stale_sale.status_code == 409
+    assert stale_sale.json()["detail"]["code"] == "sale_price_changed"
+    assert stale_sale.json()["detail"]["prices"] == [
+        {"product_id": product_id, "unit_price": "175.00"}
+    ]
+    assert client.get("/api/products").json()[0]["stock"] == 3
+
+    confirmed_sale = client.post("/api/sales", json={
+        "sale_date": "2026-11-16", "customer_id": customer_id,
+        "seller_id": seller_id,
+        "items": [{"product_id": product_id, "quantity": 1, "unit_price": "175.00"}],
+    })
+    assert confirmed_sale.status_code == 201
+    assert confirmed_sale.json()["total"] == "175.00"
+    history = client.get("/api/sales").json()
+    assert history[0]["items"][0]["unit_price"] == "175.00"
+    assert history[1]["items"][0]["unit_price"] == "150.00"
+    assert history[1]["total"] == "150.00"
+    assert client.get("/api/products").json()[0]["stock"] == 2
+
+
 def test_soft_deletion_preserves_sale_history(client):
     product_id, customer_id, seller_id = add_basics(client)
     sale = client.post("/api/sales", json={

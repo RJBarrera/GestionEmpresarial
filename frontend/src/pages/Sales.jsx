@@ -119,8 +119,7 @@ export default function Sales() {
         items: form.items.map((item) => ({
           product_id: Number(item.product_id),
           quantity: Number(item.quantity),
-          unit_price:
-            item.unit_price === "" ? null : Number(item.unit_price),
+          unit_price: Number(item.unit_price),
         })),
       });
 
@@ -128,6 +127,31 @@ export default function Sales() {
       setSuccess("Venta registrada. Se actualizaron las existencias.");
       await loadCatalogs();
     } catch (err) {
+      if (err.code === "sale_price_changed") {
+        const priceUpdates = Array.isArray(err.data?.prices)
+          ? err.data.prices
+          : [];
+        const updatedPrices = new Map(
+          priceUpdates.map(({ product_id, unit_price }) => [
+            Number(product_id),
+            String(unit_price),
+          ]),
+        );
+        setProducts((current) =>
+          current.map((product) =>
+            updatedPrices.has(product.id)
+              ? { ...product, sale_price: updatedPrices.get(product.id) }
+              : product,
+          ),
+        );
+        setForm((current) => ({
+          ...current,
+          items: current.items.map((item) => {
+            const price = updatedPrices.get(Number(item.product_id));
+            return price === undefined ? item : { ...item, unit_price: price };
+          }),
+        }));
+      }
       setError(err.message);
     } finally {
       setSaving(false);
@@ -241,6 +265,8 @@ export default function Sales() {
                   (candidate) =>
                     candidate.id === Number(item.product_id),
                 );
+                const subtotal =
+                  Number(item.quantity || 0) * Number(item.unit_price || 0);
                 return (
                   <div className="sale-item" key={index}>
                     <div className="sale-item-product">
@@ -290,16 +316,13 @@ export default function Sales() {
                         min="0"
                         step="0.01"
                         required
+                        readOnly
                         className="control"
                         value={item.unit_price}
-                        onChange={(event) =>
-                          updateItem(
-                            index,
-                            "unit_price",
-                            event.target.value,
-                          )
-                        }
                       />
+                      <small className="sale-item-subtotal">
+                        Subtotal: {money(subtotal)}
+                      </small>
                     </Field>
 
                     <div className="sale-item-remove">
@@ -326,7 +349,8 @@ export default function Sales() {
               })}
             </div>
 
-            <div className="form-grid sale-notes-grid">
+            {/* APARTADO PARA NOTAS DE VENTA */}
+            {/* <div className="form-grid sale-notes-grid">
               <Field label="Notas de la venta (opcional)">
                 <textarea
                   className="control"
@@ -337,7 +361,7 @@ export default function Sales() {
                   }
                 />
               </Field>
-            </div>
+            </div> */}
 
             <div className="sale-summary">
               <div>
